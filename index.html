@@ -283,9 +283,9 @@
     }
 
     .info-box {
-      background: linear-gradient(135deg, rgba(14, 116, 144, 0.2), rgba(88, 28, 135, 0.22), rgba(190, 24, 93, 0.2));
-      border: 1px solid rgba(192, 132, 252, 0.42);
-      box-shadow: 0 0 28px rgba(168, 85, 247, 0.18);
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.18), rgba(88, 28, 135, 0.2), rgba(190, 24, 93, 0.18));
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.16);
       border-radius: 18px;
       padding: 15px 16px;
       margin-bottom: 14px;
@@ -302,6 +302,9 @@
       flex-wrap: wrap;
       border-radius: 12px;
       padding: 12px 15px;
+      background: linear-gradient(90deg, rgba(14, 116, 144, 0.25), rgba(10, 18, 36, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.14);
       transition: transform 0.2s ease;
     }
 
@@ -309,53 +312,18 @@
       transform: translateY(-1px);
     }
 
-    .info-row-ip {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.14), rgba(10, 18, 36, 0.9));
-      border: 1px solid rgba(56, 189, 248, 0.5);
-    }
-
-    .info-row-ip .info-key {
-      background: linear-gradient(90deg, #7dd3fc, #c084fc);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .info-row-loc {
-      background: linear-gradient(90deg, rgba(244, 114, 182, 0.22), rgba(192, 132, 252, 0.14), rgba(10, 18, 36, 0.9));
-      border: 1px solid rgba(244, 114, 182, 0.5);
-    }
-
-    .info-row-loc .info-key {
-      background: linear-gradient(90deg, #f9a8d4, #38bdf8);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .info-row-dev {
-      background: linear-gradient(90deg, rgba(129, 140, 248, 0.22), rgba(244, 114, 182, 0.14), rgba(10, 18, 36, 0.9));
-      border: 1px solid rgba(168, 85, 247, 0.5);
-    }
-
-    .info-row-dev .info-key {
-      background: linear-gradient(90deg, #c084fc, #f472b6);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
     .info-key {
+      color: #38bdf8;
       font-weight: 800;
       letter-spacing: 0.4px;
       font-size: 14px;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
     }
 
     .info-val {
       color: #f8fafc;
       font-weight: 700;
       text-align: right;
-      text-shadow: 0 0 14px rgba(192, 132, 252, 0.3);
     }
 
     .status-line {
@@ -364,10 +332,7 @@
       margin-top: 6px;
       font-size: 13.5px;
       font-weight: 700;
-      background: linear-gradient(90deg, #7dd3fc, #f472b6);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: #7dd3fc;
     }
 
     footer {
@@ -427,15 +392,15 @@
       </div>
 
       <div class="info-box">
-        <div class="info-row info-row-ip">
+        <div class="info-row">
           <span class="info-key">IP Address</span>
           <span class="info-val" id="ipVal">Detecting...</span>
         </div>
-        <div class="info-row info-row-loc">
+        <div class="info-row">
           <span class="info-key">Location / ISP</span>
           <span class="info-val" id="locVal">Detecting...</span>
         </div>
-        <div class="info-row info-row-dev">
+        <div class="info-row">
           <span class="info-key">Device Info</span>
           <span class="info-val" id="devVal">--</span>
         </div>
