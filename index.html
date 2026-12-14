@@ -80,8 +80,8 @@
       margin: 16px 0 20px;
     }
     .gauge-ring {
-      width: 188px;
-      height: 188px;
+      width: 196px;
+      height: 196px;
       border-radius: 50%;
       background: conic-gradient(
         #38bdf8 calc(var(--gauge-pct) * 3.6deg),
@@ -137,6 +137,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      animation: logoReveal 0.55s ease-out;
     }
     .gauge-ring.completed .gauge-live-wrap {
       display: none;
@@ -144,48 +145,52 @@
     .gauge-ring.completed .gauge-logo-wrap {
       display: flex;
     }
-    .merge-pair {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      font-size: 28px;
+    @keyframes logoReveal {
+      from {
+        opacity: 0;
+        transform: scale(0.84);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .sm-brand-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #06b6d4, #3b82f6, #ec4899);
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+    .sm-welcome-title {
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: 0.5px;
-    }
-    .part-at {
-      color: #38bdf8;
-      text-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), margin 0.65s ease;
-    }
-    .part-sa {
-      background: linear-gradient(90deg, #60a5fa, #c084fc, #f472b6);
+      letter-spacing: 0.6px;
+      line-height: 1.25;
+      background: linear-gradient(90deg, #7dd3fc, #c084fc, #f472b6);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.7));
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), margin 0.65s ease;
-    }
-    .gauge-ring.completed .part-at {
-      transform: translateX(4px) scale(1.15);
-    }
-    .gauge-ring.completed .part-sa {
-      transform: translateX(-4px) scale(1.15);
+      text-transform: uppercase;
     }
     .gauge-logo-img {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
       object-fit: cover;
-      margin-top: 4px;
+      margin-top: 5px;
       box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
       border: 1px solid rgba(125, 211, 252, 0.45);
     }
     .gauge-logo-tag {
-      margin-top: 6px;
-      font-size: 10.5px;
+      margin-top: 5px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 0.9px;
       color: #86efac;
     }
     .metrics-grid {
@@ -285,16 +290,17 @@
       top: 0;
       left: 0%;
       transform: translateX(-50%);
-      font-size: 14px;
+      font-size: 11px;
       font-weight: 900;
       line-height: 1;
-      padding: 3px 7px;
+      padding: 4px 8px;
       border-radius: 999px;
       background: linear-gradient(90deg, #38bdf8, #c084fc);
       color: #050b18;
-      transition: left 0.45s ease;
+      transition: left 0.35s linear;
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
       user-select: none;
+      white-space: nowrap;
     }
     .runner-mark.running {
       animation: markBounce 0.35s infinite alternate ease-in-out;
@@ -321,7 +327,7 @@
       border-radius: 999px;
       background: linear-gradient(90deg, #06b6d4, #38bdf8, #c084fc, #f472b6);
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
-      transition: width 0.45s ease;
+      transition: width 0.35s linear;
     }
     .status-line {
       text-align: center;
@@ -384,14 +390,12 @@
               <div class="gauge-unit" id="gaugeUnit">Mbps</div>
             </div>
             <div class="gauge-logo-wrap">
-              <div class="merge-pair">
-                <span class="part-at">@</span>
-                <span class="part-sa">SA</span>
-              </div>
+              <div class="sm-brand-pill">SPEEDMASTER</div>
+              <div class="sm-welcome-title">WELCOME<br>SPEEDMASTER</div>
               <img
                 class="gauge-logo-img"
                 src="./logo.png"
-                alt="@SA Logo"
+                alt="Welcome SpeedMaster Logo"
                 onerror="this.style.display='none';"
               >
               <div class="gauge-logo-tag">TEST COMPLETE</div>
@@ -439,7 +443,7 @@
       </div>
 
       <div class="runner-stage">
-        <div class="runner-mark" id="runnerMark">@SA</div>
+        <div class="runner-mark" id="runnerMark">SPEEDMASTER</div>
         <div class="progress-track">
           <div class="progress-fill" id="progressBar"></div>
         </div>
@@ -527,32 +531,64 @@
       });
     }
 
-    function stepRiseValue(elementId, targetValue, decimals = 0, stepsCount = 12, stepDelayMs = 110, gaugeMode = "", gaugeUnit = "", gaugeScale = 100) {
+    function smoothStageRise(
+      elementId,
+      targetValue,
+      decimals,
+      totalDurationMs,
+      startPct,
+      endPct,
+      gaugeMode,
+      gaugeUnit,
+      gaugeScale,
+      statusLabel
+    ) {
       return new Promise((resolve) => {
         const el = document.getElementById(elementId);
+        const statusEl = document.getElementById("statusText");
         const finalNum = Number(targetValue) || 0;
-        let currentStep = 0;
+        const start = performance.now();
 
-        function tick() {
-          currentStep++;
-          const ratio = Math.pow(currentStep / stepsCount, 1.35);
-          const val = currentStep >= stepsCount ? finalNum : finalNum * ratio;
-          const formatted = decimals > 0 ? val.toFixed(decimals) : Math.max(1, Math.round(val));
-          el.innerText = currentStep === 1 && finalNum === 0 ? (decimals > 0 ? "0.00" : "0") : formatted;
+        function frame(now) {
+          const elapsed = now - start;
+          const t = Math.min(1, elapsed / totalDurationMs);
+          const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          const currentVal = finalNum * eased;
+
+          const displayVal =
+            decimals > 0
+              ? currentVal.toFixed(decimals)
+              : Math.max(1, Math.round(currentVal));
+
+          el.innerText = t === 0 && finalNum === 0 ? (decimals > 0 ? "0.00" : "0") : displayVal;
+
+          const currentPct = startPct + (endPct - startPct) * t;
+          setProgress(currentPct, t < 1);
 
           if (gaugeMode) {
-            const pct = Math.min(100, (val / gaugeScale) * 100);
-            setGauge(gaugeMode, el.innerText, gaugeUnit, pct, currentStep < stepsCount ? "active" : "idle");
+            const gPct = Math.min(100, (currentVal / Math.max(1, gaugeScale)) * 100);
+            setGauge(gaugeMode, el.innerText, gaugeUnit, gPct, t < 1 ? "active" : "idle");
           }
 
-          if (currentStep < stepsCount) {
-            setTimeout(tick, stepDelayMs);
+          if (statusLabel) {
+            statusEl.innerText = `${statusLabel} (${Math.round(currentPct)}%)`;
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(frame);
           } else {
+            const finalText = decimals > 0 ? finalNum.toFixed(decimals) : Math.round(finalNum);
+            el.innerText = finalText;
+            setProgress(endPct, endPct < 100);
+            if (gaugeMode) {
+              const finalGPct = Math.min(100, (finalNum / Math.max(1, gaugeScale)) * 100);
+              setGauge(gaugeMode, finalText, gaugeUnit, finalGPct, "idle");
+            }
             resolve();
           }
         }
 
-        tick();
+        requestAnimationFrame(frame);
       });
     }
 
@@ -588,7 +624,7 @@
 
     async function measurePingAndJitter() {
       const times = [];
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         const start = performance.now();
         await fetch(`${window.location.origin}${window.location.pathname}?ping=${Date.now()}_${i}`, {
           cache: "no-store"
@@ -607,7 +643,7 @@
 
     async function measureDownloadMbps() {
       const testUrls = [
-        `https://speed.cloudflare.com/__down?bytes=10000000&r=${Date.now()}`,
+        `https://speed.cloudflare.com/__down?bytes=25000000&r=${Date.now()}`,
         `https://cachefly.cachefly.net/10mb.test?r=${Date.now()}`
       ];
 
@@ -627,7 +663,7 @@
     }
 
     async function measureUploadMbps() {
-      const payloadSize = 3 * 1024 * 1024;
+      const payloadSize = 8 * 1024 * 1024;
       const chunk = new Uint8Array(payloadSize);
       const start = performance.now();
       await fetch("https://speed.cloudflare.com/__up", {
@@ -645,39 +681,80 @@
       const status = document.getElementById("statusText");
       btn.disabled = true;
       resetBoxes();
-      setProgress(10, true);
-      setGauge("CHECKING", "...", "", 10, "active");
+      setProgress(5, true);
+      setGauge("CHECKING", "...", "", 5, "active");
+      status.innerText = "Checking IP & Location...";
 
       try {
-        status.innerText = "Checking IP, Location, Ping & Jitter...";
-        await fetchIpAndLocation();
-        setProgress(25, true);
+        // IP + Ping + Jitter + Download + Upload run in sequence with minimal gaps (~36s total)
+        const [, pingStats, dl, ul] = await Promise.all([
+          fetchIpAndLocation(),
+          measurePingAndJitter(),
+          measureDownloadMbps(),
+          measureUploadMbps()
+        ]);
 
         setActiveBox("pingBox");
-        const { ping, jitter } = await measurePingAndJitter();
-        await stepRiseValue("pingVal", ping, 0, 10, 95, "PING", "ms", 200);
+        await smoothStageRise(
+          "pingVal",
+          pingStats.ping,
+          0,
+          5500,
+          5,
+          20,
+          "PING",
+          "ms",
+          200,
+          "Measuring Ping"
+        );
         markBoxDone("pingBox");
-        setProgress(45, true);
 
         setActiveBox("jitterBox");
-        await stepRiseValue("jitterVal", jitter, 0, 10, 90, "JITTER", "ms", 100);
+        await smoothStageRise(
+          "jitterVal",
+          pingStats.jitter,
+          0,
+          5500,
+          20,
+          35,
+          "JITTER",
+          "ms",
+          100,
+          "Measuring Jitter"
+        );
         markBoxDone("jitterBox");
-        setProgress(60, true);
 
-        status.innerText = "Testing Download speed...";
         setActiveBox("dlBox");
-        const dl = await measureDownloadMbps();
-        await stepRiseValue("dlVal", dl, 2, 16, 110, "DOWNLOAD", "Mbps", 100);
+        await smoothStageRise(
+          "dlVal",
+          dl,
+          2,
+          13500,
+          35,
+          72,
+          "DOWNLOAD",
+          "Mbps",
+          Math.max(100, Math.ceil(dl / 10) * 10),
+          "Testing Download speed"
+        );
         markBoxDone("dlBox");
-        setProgress(82, true);
 
-        status.innerText = "Testing Upload speed...";
         setActiveBox("ulBox");
-        const ul = await measureUploadMbps();
-        await stepRiseValue("ulVal", ul, 2, 14, 105, "UPLOAD", "Mbps", 100);
+        await smoothStageRise(
+          "ulVal",
+          ul,
+          2,
+          12500,
+          72,
+          100,
+          "UPLOAD",
+          "Mbps",
+          Math.max(100, Math.ceil(ul / 10) * 10),
+          "Testing Upload speed"
+        );
         markBoxDone("ulBox");
-        setProgress(100, false);
 
+        setProgress(100, false);
         setGauge("", "", "", 100, "completed");
         status.innerText = "Test complete!";
       } catch (err) {
