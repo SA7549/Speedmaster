@@ -322,9 +322,14 @@
     }
 
     .info-val {
-      font-weight: 700;
+      font-weight: 800;
       text-align: right;
-      color: #e2e8f0;
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: rgbFlow 5s linear infinite;
     }
 
     .status-line {
@@ -345,36 +350,63 @@
     }
 
     .creator-pill {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 9px 22px;
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(8, 20, 46, 0.95), rgba(24, 14, 52, 0.95));
-      border: 1.5px solid rgba(56, 189, 248, 0.65);
-      box-shadow:
-        0 0 24px rgba(56, 189, 248, 0.25),
-        0 0 32px rgba(251, 113, 133, 0.18);
+      background: rgba(8, 15, 32, 0.95);
+      border: 1.5px solid rgba(167, 139, 250, 0.55);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 1.4px;
-      color: #7dd3fc;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      letter-spacing: 1.35px;
+      color: #e2e8f0;
+      animation: rgbBorderGlow 5s linear infinite;
+      transition: transform 0.2s ease;
     }
 
     .creator-pill:hover {
-      transform: translateY(-1px);
-      box-shadow:
-        0 0 28px rgba(56, 189, 248, 0.38),
-        0 0 36px rgba(251, 113, 133, 0.28);
+      transform: translateY(-1px) scale(1.02);
     }
 
-    .creator-pill span {
-      background: linear-gradient(90deg, #38bdf8, #c084fc, #fb7185);
+    .creator-rgb-text {
+      background: linear-gradient(90deg, #ff3b5c, #ff9f1c, #2ec4b6, #38bdf8, #a855f7, #ff3b5c);
+      background-size: 240% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
       font-weight: 900;
+      animation: rgbFlow 4.5s linear infinite;
+    }
+
+    @keyframes rgbFlow {
+      0% {
+        background-position: 0% center;
+      }
+      100% {
+        background-position: 240% center;
+      }
+    }
+
+    @keyframes rgbBorderGlow {
+      0% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 22px rgba(255, 59, 92, 0.28);
+      }
+      33% {
+        border-color: rgba(46, 196, 182, 0.75);
+        box-shadow: 0 0 22px rgba(56, 189, 248, 0.3);
+      }
+      66% {
+        border-color: rgba(168, 85, 247, 0.78);
+        box-shadow: 0 0 24px rgba(168, 85, 247, 0.3);
+      }
+      100% {
+        border-color: rgba(255, 59, 92, 0.72);
+        box-shadow: 0 0 22px rgba(255, 59, 92, 0.28);
+      }
     }
   </style>
 </head>
@@ -440,7 +472,9 @@
   </div>
 
   <footer>
-    <div class="creator-pill">CREATED BY <span>@SHIVANAND ARYAN</span></div>
+    <div class="creator-pill">
+      <span class="creator-rgb-text">CREATED BY @SHIVANAND ARYAN</span>
+    </div>
   </footer>
 
   <script>
@@ -464,8 +498,7 @@
       if (/tablet|ipad/i.test(ua)) formFactor = "Tablet";
       else if (/mobile|android|iphone|ipod/i.test(ua)) formFactor = "Mobile";
 
-      const res = window.screen ? `${window.screen.width}x${window.screen.height}` : "";
-      return res ? `${os} • ${browser} • ${formFactor} (${res})` : `${os} • ${browser} • ${formFactor}`;
+      return `${os} • ${browser} • ${formFactor}`;
     }
 
     function setGauge(modeText, valueText, unitText, pct, state = "idle") {
