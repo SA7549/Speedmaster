@@ -56,11 +56,23 @@
     }
     h1 {
       margin: 0 0 6px;
-      font-size: 25px;
-      background: linear-gradient(90deg, #7dd3fc, #c084fc, #f472b6);
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6, #38bdf8);
+      background-size: 220% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      animation: titleShimmer 4.5s linear infinite;
+    }
+    @keyframes titleShimmer {
+      0% {
+        background-position: 0% center;
+      }
+      100% {
+        background-position: 220% center;
+      }
     }
     .sub-text {
       margin: 0;
@@ -140,10 +152,13 @@
       color: #94a3b8;
     }
     .gauge-main {
-      font-size: 25px;
+      font-size: 26px;
       font-weight: 800;
-      color: #38bdf8;
-      line-height: 1.05;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.08;
     }
     .gauge-unit {
       font-size: 11.5px;
@@ -169,69 +184,8 @@
       filter: brightness(1.12);
     }
     .circle-start-btn:disabled {
-      opacity: 0.7;
+      opacity: 0.75;
       cursor: default;
-    }
-    .gauge-logo-wrap {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      animation: logoReveal 0.55s ease-out;
-    }
-    .gauge-ring.completed .gauge-live-wrap {
-      display: none;
-    }
-    .gauge-ring.completed .gauge-logo-wrap {
-      display: flex;
-    }
-    @keyframes logoReveal {
-      from {
-        opacity: 0;
-        transform: scale(0.84);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-    .sm-brand-pill {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, #06b6d4, #3b82f6, #ec4899);
-      color: #ffffff;
-      margin-bottom: 4px;
-    }
-    .sm-welcome-title {
-      font-size: 12.5px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      line-height: 1.25;
-      background: linear-gradient(90deg, #7dd3fc, #c084fc, #f472b6);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      text-transform: uppercase;
-    }
-    .gauge-logo-img {
-      width: 54px;
-      height: 54px;
-      border-radius: 14px;
-      object-fit: cover;
-      margin-top: 4px;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
-      border: 1px solid rgba(125, 211, 252, 0.45);
-    }
-    .gauge-logo-tag {
-      margin-top: 4px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.9px;
-      color: #86efac;
     }
     .metrics-grid {
       display: grid;
@@ -301,50 +255,69 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      border-radius: 11px;
-      padding: 11px 14px;
+      border-radius: 12px;
+      padding: 12px 15px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .info-row:hover {
+      transform: translateY(-1px);
     }
     .info-row-ip {
-      background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.88));
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.14), rgba(15, 23, 42, 0.88));
       border: 1px solid rgba(56, 189, 248, 0.55);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
     }
     .info-row-ip .info-key {
-      color: #7dd3fc;
+      background: linear-gradient(90deg, #7dd3fc, #c084fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     .info-row-loc {
-      background: linear-gradient(90deg, rgba(236, 72, 153, 0.22), rgba(15, 23, 42, 0.88));
+      background: linear-gradient(90deg, rgba(244, 114, 182, 0.22), rgba(192, 132, 252, 0.14), rgba(15, 23, 42, 0.88));
       border: 1px solid rgba(244, 114, 182, 0.55);
-      box-shadow: 0 0 16px rgba(244, 114, 182, 0.2);
+      box-shadow: 0 0 18px rgba(244, 114, 182, 0.22);
     }
     .info-row-loc .info-key {
-      color: #f9a8d4;
+      background: linear-gradient(90deg, #f9a8d4, #38bdf8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     .info-row-dev {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(15, 23, 42, 0.88));
-      border: 1px solid rgba(52, 211, 153, 0.55);
-      box-shadow: 0 0 16px rgba(52, 211, 153, 0.18);
+      background: linear-gradient(90deg, rgba(129, 140, 248, 0.22), rgba(244, 114, 182, 0.14), rgba(15, 23, 42, 0.88));
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.22);
     }
     .info-row-dev .info-key {
-      color: #6ee7b7;
+      background: linear-gradient(90deg, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     .info-key {
-      font-weight: 700;
-      letter-spacing: 0.3px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      font-size: 14px;
     }
     .info-val {
-      color: #ffffff;
+      color: #f8fafc;
       font-weight: 700;
-      font-family: Consolas, monospace;
+      font-family: "Segoe UI", Arial, sans-serif;
       text-align: right;
+      letter-spacing: 0.2px;
+      text-shadow: 0 0 14px rgba(192, 132, 252, 0.35);
     }
     .status-line {
       text-align: center;
       min-height: 22px;
       margin-top: 6px;
       font-size: 13.5px;
-      color: #7dd3fc;
-      font-weight: 600;
+      font-weight: 700;
+      background: linear-gradient(90deg, #7dd3fc, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     footer {
       padding: 14px;
@@ -370,23 +343,10 @@
       <div class="gauge-area">
         <div class="gauge-ring" id="gaugeRing">
           <div class="gauge-inner">
-            <div class="gauge-live-wrap">
-              <div class="gauge-mode" id="gaugeMode">READY</div>
-              <div class="gauge-main" id="gaugeMain">0.00</div>
-              <div class="gauge-unit" id="gaugeUnit">Mbps</div>
-              <button class="circle-start-btn" id="circleStartBtn" type="button" onclick="runFullSpeedTest()">START</button>
-            </div>
-            <div class="gauge-logo-wrap">
-              <div class="sm-brand-pill">SPEEDMASTER</div>
-              <div class="sm-welcome-title">WELCOME<br>SPEEDMASTER</div>
-              <img
-                class="gauge-logo-img"
-                src="./logo.png"
-                alt="Welcome SpeedMaster Logo"
-                onerror="this.style.display='none';"
-              >
-              <div class="gauge-logo-tag">TEST COMPLETE</div>
-            </div>
+            <div class="gauge-mode" id="gaugeMode">READY</div>
+            <div class="gauge-main" id="gaugeMain">0.00</div>
+            <div class="gauge-unit" id="gaugeUnit">Mbps</div>
+            <button class="circle-start-btn" id="circleStartBtn" type="button" onclick="runFullSpeedTest()">START</button>
           </div>
         </div>
       </div>
@@ -589,7 +549,7 @@
 
     async function measurePingAndJitter() {
       const times = [];
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 3; i++) {
         const start = performance.now();
         await fetch(`${window.location.origin}${window.location.pathname}?ping=${Date.now()}_${i}`, {
           cache: "no-store"
@@ -602,13 +562,13 @@
       for (let i = 1; i < times.length; i++) {
         diffSum += Math.abs(times[i] - times[i - 1]);
       }
-      const jitter = Math.max(1, Math.round(diffSum / (times.length - 1)));
+      const jitter = Math.max(1, Math.round(diffSum / Math.max(1, times.length - 1)));
       return { ping: avgPing, jitter };
     }
 
     async function measureDownloadMbps() {
       const testUrls = [
-        `https://speed.cloudflare.com/__down?bytes=10000000&r=${Date.now()}`,
+        `https://speed.cloudflare.com/__down?bytes=5000000&r=${Date.now()}`,
         `https://cachefly.cachefly.net/10mb.test?r=${Date.now()}`
       ];
 
@@ -628,7 +588,7 @@
     }
 
     async function measureUploadMbps() {
-      const payloadSize = 1.5 * 1024 * 1024;
+      const payloadSize = 1 * 1024 * 1024;
       const chunk = new Uint8Array(payloadSize);
       const start = performance.now();
       await fetch("https://speed.cloudflare.com/__up", {
@@ -658,9 +618,9 @@
           "pingVal",
           pingStats.ping,
           0,
-          2000,
+          1200,
           5,
-          22,
+          24,
           "PING",
           "ms",
           200,
@@ -673,9 +633,9 @@
           "jitterVal",
           pingStats.jitter,
           0,
-          1800,
-          22,
-          36,
+          1100,
+          24,
+          40,
           "JITTER",
           "ms",
           100,
@@ -690,9 +650,9 @@
           "dlVal",
           dl,
           2,
-          9000,
-          36,
-          75,
+          3500,
+          40,
+          78,
           "DOWNLOAD",
           "Mbps",
           Math.max(100, Math.ceil(dl / 10) * 10),
@@ -707,8 +667,8 @@
           "ulVal",
           ul,
           2,
-          1500,
-          75,
+          1200,
+          78,
           100,
           "UPLOAD",
           "Mbps",
@@ -717,7 +677,7 @@
         );
         markBoxDone("ulBox");
 
-        setGauge("", "", "", 100, "completed");
+        setGauge("DONE", "100%", "COMPLETE", 100, "completed");
         status.innerText = "Test complete!";
       } catch (err) {
         resetBoxes();
