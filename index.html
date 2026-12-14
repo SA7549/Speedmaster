@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SpeedMaster | Internet & Network Check</title>
+  <title>Welcome SpeedMaster | Internet & Network Check</title>
   <style>
     * {
       box-sizing: border-box;
@@ -73,8 +73,8 @@
       margin: 18px 0 22px;
     }
     .gauge-ring {
-      width: 226px;
-      height: 226px;
+      width: 212px;
+      height: 212px;
       border-radius: 50%;
       background: conic-gradient(
         #38bdf8 calc(var(--gauge-pct) * 3.6deg),
@@ -88,11 +88,22 @@
       transition: box-shadow 0.3s ease;
     }
     .gauge-ring.active {
-      box-shadow: 0 0 38px rgba(56, 189, 248, 0.55);
+      background: conic-gradient(#38bdf8, #818cf8, #f472b6, #38bdf8);
+      box-shadow: 0 0 38px rgba(56, 189, 248, 0.6);
+      animation: ringSpin 1.15s linear infinite;
     }
     .gauge-ring.completed {
       background: conic-gradient(#38bdf8, #818cf8, #f472b6, #38bdf8);
       box-shadow: 0 0 42px rgba(129, 140, 248, 0.65);
+      animation: none;
+    }
+    @keyframes ringSpin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
     }
     .gauge-inner {
       width: 100%;
@@ -105,79 +116,61 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 8px;
-      position: relative;
+      padding: 10px;
+      gap: 5px;
+    }
+    .gauge-ring.active .gauge-inner {
+      animation: counterSpin 1.15s linear infinite;
+    }
+    .gauge-ring.completed .gauge-inner {
+      animation: none;
+    }
+    @keyframes counterSpin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(-360deg);
+      }
     }
     .gauge-mode {
-      font-size: 10.5px;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 1.1px;
       color: #94a3b8;
-      margin-bottom: 2px;
     }
     .gauge-main {
-      font-size: 22px;
+      font-size: 25px;
       font-weight: 800;
       color: #38bdf8;
       line-height: 1.05;
     }
     .gauge-unit {
-      font-size: 11px;
+      font-size: 11.5px;
       color: #7dd3fc;
-      margin-bottom: 4px;
     }
-    .eq-tri-btn {
-      background: transparent;
-      border: none;
+    .circle-start-btn {
+      margin-top: 4px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.6);
+      background: linear-gradient(90deg, #0284c7, #2563eb, #9333ea);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
       cursor: pointer;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.22s ease, filter 0.22s ease;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      transition: transform 0.2s ease, filter 0.2s ease;
     }
-    .eq-tri-btn:hover:not(:disabled) {
+    .circle-start-btn:hover:not(:disabled) {
       transform: scale(1.06);
-      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.8));
+      filter: brightness(1.12);
     }
-    .eq-tri-btn:disabled {
+    .circle-start-btn:disabled {
+      opacity: 0.7;
       cursor: default;
-    }
-    .eq-tri-svg {
-      width: 132px;
-      height: 114px;
-      overflow: visible;
-    }
-    .eq-tri-poly {
-      fill: rgba(56, 189, 248, 0.14);
-      stroke: #38bdf8;
-      stroke-width: 3.5;
-      stroke-linejoin: round;
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
-      transition: fill 0.25s ease, stroke 0.25s ease;
-    }
-    .eq-tri-btn.running .eq-tri-poly {
-      fill: rgba(244, 114, 182, 0.2);
-      stroke: #f472b6;
-      animation: triGlowPulse 0.9s infinite alternate ease-in-out;
-    }
-    @keyframes triGlowPulse {
-      from {
-        transform: scale(0.97);
-        transform-origin: center;
-      }
-      to {
-        transform: scale(1.04);
-        transform-origin: center;
-      }
-    }
-    .eq-tri-text {
-      font-size: 15px;
-      font-weight: 900;
-      fill: #ffffff;
-      letter-spacing: 1.2px;
-      text-anchor: middle;
-      dominant-baseline: central;
     }
     .gauge-logo-wrap {
       display: none;
@@ -370,7 +363,7 @@
   <div class="wrap">
     <div class="card">
       <div class="header-center">
-        <h1>Internet Speed & Network Check</h1>
+        <h1>WELCOME SPEEDMASTER</h1>
         <p class="sub-text">Ping, Jitter, Download, Upload, IP Location aur Device info check karein</p>
       </div>
 
@@ -381,12 +374,7 @@
               <div class="gauge-mode" id="gaugeMode">READY</div>
               <div class="gauge-main" id="gaugeMain">0.00</div>
               <div class="gauge-unit" id="gaugeUnit">Mbps</div>
-              <button class="eq-tri-btn" id="triStartBtn" type="button" onclick="runFullSpeedTest()" aria-label="Start Speed Test">
-                <svg class="eq-tri-svg" viewBox="0 0 120 104">
-                  <polygon class="eq-tri-poly" points="60,4 116,100 4,100" />
-                  <text class="eq-tri-text" x="60" y="70" id="triLabel">START</text>
-                </svg>
-              </button>
+              <button class="circle-start-btn" id="circleStartBtn" type="button" onclick="runFullSpeedTest()">START</button>
             </div>
             <div class="gauge-logo-wrap">
               <div class="sm-brand-pill">SPEEDMASTER</div>
@@ -441,7 +429,7 @@
         </div>
       </div>
 
-      <div class="status-line" id="statusText">Circle ke andar triangle par click karein</div>
+      <div class="status-line" id="statusText">Circle ke andar START par click karein</div>
     </div>
   </div>
 
@@ -640,7 +628,7 @@
     }
 
     async function measureUploadMbps() {
-      const payloadSize = 4 * 1024 * 1024;
+      const payloadSize = 1.5 * 1024 * 1024;
       const chunk = new Uint8Array(payloadSize);
       const start = performance.now();
       await fetch("https://speed.cloudflare.com/__up", {
@@ -654,18 +642,15 @@
     }
 
     async function runFullSpeedTest() {
-      const triBtn = document.getElementById("triStartBtn");
-      const triLabel = document.getElementById("triLabel");
+      const startBtn = document.getElementById("circleStartBtn");
       const status = document.getElementById("statusText");
-      triBtn.disabled = true;
-      triBtn.classList.add("running");
-      triLabel.innerHTML = "LIVE";
+      startBtn.disabled = true;
+      startBtn.innerText = "LIVE";
       resetBoxes();
       setGauge("STARTING", "...", "", 5, "active");
       status.innerText = "Starting test...";
 
       try {
-        // Start IP and Ping right away so first feedback appears in ~2-3 seconds
         fetchIpAndLocation();
         setActiveBox("pingBox");
         const pingStats = await measurePingAndJitter();
@@ -673,7 +658,7 @@
           "pingVal",
           pingStats.ping,
           0,
-          2200,
+          2000,
           5,
           22,
           "PING",
@@ -688,7 +673,7 @@
           "jitterVal",
           pingStats.jitter,
           0,
-          2000,
+          1800,
           22,
           36,
           "JITTER",
@@ -705,9 +690,9 @@
           "dlVal",
           dl,
           2,
-          12000,
+          9000,
           36,
-          72,
+          75,
           "DOWNLOAD",
           "Mbps",
           Math.max(100, Math.ceil(dl / 10) * 10),
@@ -722,8 +707,8 @@
           "ulVal",
           ul,
           2,
-          11000,
-          72,
+          1500,
+          75,
           100,
           "UPLOAD",
           "Mbps",
@@ -739,9 +724,8 @@
         setGauge("ERROR", "--", "", 0, "idle");
         status.innerText = "Some network tests were blocked by browser/network. Try again.";
       } finally {
-        triBtn.disabled = false;
-        triBtn.classList.remove("running");
-        triLabel.innerHTML = "START";
+        startBtn.disabled = false;
+        startBtn.innerText = "START";
       }
     }
 
