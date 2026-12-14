@@ -16,9 +16,9 @@
       padding: 24px 14px 18px;
       font-family: "Segoe UI", Arial, sans-serif;
       background:
-        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.28), transparent 42%),
-        radial-gradient(circle at 85% 18%, rgba(56, 189, 248, 0.32), transparent 45%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.22), transparent 50%),
+        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.3), transparent 44%),
+        radial-gradient(circle at 85% 18%, rgba(56, 189, 248, 0.34), transparent 46%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.24), transparent 52%),
         linear-gradient(145deg, #091533 0%, #141038 52%, #061326 100%);
       color: #f8fafc;
       min-height: 100vh;
@@ -54,20 +54,13 @@
       text-align: center;
       margin-bottom: 18px;
     }
-    .badge {
-      display: inline-block;
-      margin-bottom: 10px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #06b6d4, #3b82f6, #ec4899);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 12px;
-      letter-spacing: 1.2px;
-    }
     h1 {
       margin: 0 0 6px;
-      font-size: 24px;
+      font-size: 25px;
+      background: linear-gradient(90deg, #7dd3fc, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     .sub-text {
       margin: 0;
@@ -77,11 +70,11 @@
     .gauge-area {
       display: flex;
       justify-content: center;
-      margin: 16px 0 20px;
+      margin: 18px 0 22px;
     }
     .gauge-ring {
-      width: 196px;
-      height: 196px;
+      width: 226px;
+      height: 226px;
       border-radius: 50%;
       background: conic-gradient(
         #38bdf8 calc(var(--gauge-pct) * 3.6deg),
@@ -95,7 +88,7 @@
       transition: box-shadow 0.3s ease;
     }
     .gauge-ring.active {
-      box-shadow: 0 0 36px rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 38px rgba(56, 189, 248, 0.55);
     }
     .gauge-ring.completed {
       background: conic-gradient(#38bdf8, #818cf8, #f472b6, #38bdf8);
@@ -112,25 +105,79 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 10px;
+      padding: 8px;
+      position: relative;
     }
     .gauge-mode {
-      font-size: 11px;
+      font-size: 10.5px;
       text-transform: uppercase;
       letter-spacing: 1.1px;
       color: #94a3b8;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     .gauge-main {
-      font-size: 27px;
+      font-size: 22px;
       font-weight: 800;
       color: #38bdf8;
-      line-height: 1.1;
+      line-height: 1.05;
     }
     .gauge-unit {
-      font-size: 12px;
+      font-size: 11px;
       color: #7dd3fc;
-      margin-top: 3px;
+      margin-bottom: 4px;
+    }
+    .eq-tri-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s ease, filter 0.22s ease;
+    }
+    .eq-tri-btn:hover:not(:disabled) {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.8));
+    }
+    .eq-tri-btn:disabled {
+      cursor: default;
+    }
+    .eq-tri-svg {
+      width: 132px;
+      height: 114px;
+      overflow: visible;
+    }
+    .eq-tri-poly {
+      fill: rgba(56, 189, 248, 0.14);
+      stroke: #38bdf8;
+      stroke-width: 3.5;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+      transition: fill 0.25s ease, stroke 0.25s ease;
+    }
+    .eq-tri-btn.running .eq-tri-poly {
+      fill: rgba(244, 114, 182, 0.2);
+      stroke: #f472b6;
+      animation: triGlowPulse 0.9s infinite alternate ease-in-out;
+    }
+    @keyframes triGlowPulse {
+      from {
+        transform: scale(0.97);
+        transform-origin: center;
+      }
+      to {
+        transform: scale(1.04);
+        transform-origin: center;
+      }
+    }
+    .eq-tri-text {
+      font-size: 15px;
+      font-weight: 900;
+      fill: #ffffff;
+      letter-spacing: 1.2px;
+      text-anchor: middle;
+      dominant-baseline: central;
     }
     .gauge-logo-wrap {
       display: none;
@@ -164,10 +211,10 @@
       text-transform: uppercase;
       background: linear-gradient(90deg, #06b6d4, #3b82f6, #ec4899);
       color: #ffffff;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
     .sm-welcome-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       letter-spacing: 0.6px;
       line-height: 1.25;
@@ -178,16 +225,16 @@
       text-transform: uppercase;
     }
     .gauge-logo-img {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 14px;
       object-fit: cover;
-      margin-top: 5px;
+      margin-top: 4px;
       box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
       border: 1px solid rgba(125, 211, 252, 0.45);
     }
     .gauge-logo-tag {
-      margin-top: 5px;
+      margin-top: 4px;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.9px;
@@ -245,12 +292,12 @@
       margin-top: 2px;
     }
     .info-box {
-      background: linear-gradient(135deg, rgba(14, 116, 144, 0.28), rgba(30, 58, 138, 0.35), rgba(134, 25, 143, 0.24));
-      border: 1px solid rgba(125, 211, 252, 0.55);
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.24);
-      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.24), rgba(88, 28, 135, 0.25), rgba(190, 24, 93, 0.22));
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      box-shadow: 0 0 28px rgba(192, 132, 252, 0.2);
+      border-radius: 16px;
       padding: 15px 16px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       display: grid;
       gap: 10px;
       font-size: 13.5px;
@@ -261,14 +308,34 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      background: rgba(9, 19, 41, 0.84);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.14);
-      border-radius: 10px;
-      padding: 10px 13px;
+      border-radius: 11px;
+      padding: 11px 14px;
+    }
+    .info-row-ip {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.88));
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+    }
+    .info-row-ip .info-key {
+      color: #7dd3fc;
+    }
+    .info-row-loc {
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.22), rgba(15, 23, 42, 0.88));
+      border: 1px solid rgba(244, 114, 182, 0.55);
+      box-shadow: 0 0 16px rgba(244, 114, 182, 0.2);
+    }
+    .info-row-loc .info-key {
+      color: #f9a8d4;
+    }
+    .info-row-dev {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(15, 23, 42, 0.88));
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.18);
+    }
+    .info-row-dev .info-key {
+      color: #6ee7b7;
     }
     .info-key {
-      color: #7dd3fc;
       font-weight: 700;
       letter-spacing: 0.3px;
     }
@@ -277,87 +344,14 @@
       font-weight: 700;
       font-family: Consolas, monospace;
       text-align: right;
-      text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
-    }
-    .runner-stage {
-      position: relative;
-      width: 100%;
-      padding-top: 26px;
-      margin-bottom: 10px;
-    }
-    .runner-mark {
-      position: absolute;
-      top: 0;
-      left: 0%;
-      transform: translateX(-50%);
-      font-size: 11px;
-      font-weight: 900;
-      line-height: 1;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #38bdf8, #c084fc);
-      color: #050b18;
-      transition: left 0.35s linear;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
-      user-select: none;
-      white-space: nowrap;
-    }
-    .runner-mark.running {
-      animation: markBounce 0.35s infinite alternate ease-in-out;
-    }
-    @keyframes markBounce {
-      from {
-        transform: translateX(-50%) translateY(0px);
-      }
-      to {
-        transform: translateX(-50%) translateY(-5px);
-      }
-    }
-    .progress-track {
-      width: 100%;
-      height: 9px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(125, 211, 252, 0.38);
-      overflow: hidden;
-    }
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #06b6d4, #38bdf8, #c084fc, #f472b6);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
-      transition: width 0.35s linear;
     }
     .status-line {
       text-align: center;
       min-height: 22px;
-      margin-bottom: 14px;
+      margin-top: 6px;
       font-size: 13.5px;
       color: #7dd3fc;
       font-weight: 600;
-    }
-    .primary-btn {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(90deg, #0284c7, #2563eb, #9333ea);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.2s ease;
-    }
-    .primary-btn:hover:not(:disabled) {
-      filter: brightness(1.1);
-    }
-    .primary-btn:active:not(:disabled) {
-      transform: scale(0.99);
-    }
-    .primary-btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
     }
     footer {
       padding: 14px;
@@ -376,7 +370,6 @@
   <div class="wrap">
     <div class="card">
       <div class="header-center">
-        <div class="badge">SPEEDMASTER</div>
         <h1>Internet Speed & Network Check</h1>
         <p class="sub-text">Ping, Jitter, Download, Upload, IP Location aur Device info check karein</p>
       </div>
@@ -388,6 +381,12 @@
               <div class="gauge-mode" id="gaugeMode">READY</div>
               <div class="gauge-main" id="gaugeMain">0.00</div>
               <div class="gauge-unit" id="gaugeUnit">Mbps</div>
+              <button class="eq-tri-btn" id="triStartBtn" type="button" onclick="runFullSpeedTest()" aria-label="Start Speed Test">
+                <svg class="eq-tri-svg" viewBox="0 0 120 104">
+                  <polygon class="eq-tri-poly" points="60,4 116,100 4,100" />
+                  <text class="eq-tri-text" x="60" y="70" id="triLabel">START</text>
+                </svg>
+              </button>
             </div>
             <div class="gauge-logo-wrap">
               <div class="sm-brand-pill">SPEEDMASTER</div>
@@ -428,28 +427,21 @@
       </div>
 
       <div class="info-box">
-        <div class="info-row">
+        <div class="info-row info-row-ip">
           <span class="info-key">IP Address</span>
           <span class="info-val" id="ipVal">Detecting...</span>
         </div>
-        <div class="info-row">
+        <div class="info-row info-row-loc">
           <span class="info-key">Location / ISP</span>
           <span class="info-val" id="locVal">Detecting...</span>
         </div>
-        <div class="info-row">
+        <div class="info-row info-row-dev">
           <span class="info-key">Device Info</span>
           <span class="info-val" id="devVal">--</span>
         </div>
       </div>
 
-      <div class="runner-stage">
-        <div class="runner-mark" id="runnerMark">SPEEDMASTER</div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressBar"></div>
-        </div>
-      </div>
-      <div class="status-line" id="statusText">Ready to test</div>
-      <button class="primary-btn" id="startBtn" type="button" onclick="runFullSpeedTest()">Start Test</button>
+      <div class="status-line" id="statusText">Circle ke andar triangle par click karein</div>
     </div>
   </div>
 
@@ -478,18 +470,6 @@
 
       const res = window.screen ? `${window.screen.width}x${window.screen.height}` : "";
       return res ? `${os} • ${browser} • ${formFactor} (${res})` : `${os} • ${browser} • ${formFactor}`;
-    }
-
-    function setProgress(percent, running = true) {
-      const clamped = Math.max(0, Math.min(100, percent));
-      document.getElementById("progressBar").style.width = `${clamped}%`;
-      const mark = document.getElementById("runnerMark");
-      mark.style.left = `${clamped}%`;
-      if (running && clamped > 0 && clamped < 100) {
-        mark.classList.add("running");
-      } else {
-        mark.classList.remove("running");
-      }
     }
 
     function setGauge(modeText, valueText, unitText, pct, state = "idle") {
@@ -563,8 +543,6 @@
           el.innerText = t === 0 && finalNum === 0 ? (decimals > 0 ? "0.00" : "0") : displayVal;
 
           const currentPct = startPct + (endPct - startPct) * t;
-          setProgress(currentPct, t < 1);
-
           if (gaugeMode) {
             const gPct = Math.min(100, (currentVal / Math.max(1, gaugeScale)) * 100);
             setGauge(gaugeMode, el.innerText, gaugeUnit, gPct, t < 1 ? "active" : "idle");
@@ -579,7 +557,6 @@
           } else {
             const finalText = decimals > 0 ? finalNum.toFixed(decimals) : Math.round(finalNum);
             el.innerText = finalText;
-            setProgress(endPct, endPct < 100);
             if (gaugeMode) {
               const finalGPct = Math.min(100, (finalNum / Math.max(1, gaugeScale)) * 100);
               setGauge(gaugeMode, finalText, gaugeUnit, finalGPct, "idle");
@@ -624,7 +601,7 @@
 
     async function measurePingAndJitter() {
       const times = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 4; i++) {
         const start = performance.now();
         await fetch(`${window.location.origin}${window.location.pathname}?ping=${Date.now()}_${i}`, {
           cache: "no-store"
@@ -643,7 +620,7 @@
 
     async function measureDownloadMbps() {
       const testUrls = [
-        `https://speed.cloudflare.com/__down?bytes=25000000&r=${Date.now()}`,
+        `https://speed.cloudflare.com/__down?bytes=10000000&r=${Date.now()}`,
         `https://cachefly.cachefly.net/10mb.test?r=${Date.now()}`
       ];
 
@@ -663,7 +640,7 @@
     }
 
     async function measureUploadMbps() {
-      const payloadSize = 8 * 1024 * 1024;
+      const payloadSize = 4 * 1024 * 1024;
       const chunk = new Uint8Array(payloadSize);
       const start = performance.now();
       await fetch("https://speed.cloudflare.com/__up", {
@@ -677,31 +654,28 @@
     }
 
     async function runFullSpeedTest() {
-      const btn = document.getElementById("startBtn");
+      const triBtn = document.getElementById("triStartBtn");
+      const triLabel = document.getElementById("triLabel");
       const status = document.getElementById("statusText");
-      btn.disabled = true;
+      triBtn.disabled = true;
+      triBtn.classList.add("running");
+      triLabel.innerHTML = "LIVE";
       resetBoxes();
-      setProgress(5, true);
-      setGauge("CHECKING", "...", "", 5, "active");
-      status.innerText = "Checking IP & Location...";
+      setGauge("STARTING", "...", "", 5, "active");
+      status.innerText = "Starting test...";
 
       try {
-        // IP + Ping + Jitter + Download + Upload run in sequence with minimal gaps (~36s total)
-        const [, pingStats, dl, ul] = await Promise.all([
-          fetchIpAndLocation(),
-          measurePingAndJitter(),
-          measureDownloadMbps(),
-          measureUploadMbps()
-        ]);
-
+        // Start IP and Ping right away so first feedback appears in ~2-3 seconds
+        fetchIpAndLocation();
         setActiveBox("pingBox");
+        const pingStats = await measurePingAndJitter();
         await smoothStageRise(
           "pingVal",
           pingStats.ping,
           0,
-          5500,
+          2200,
           5,
-          20,
+          22,
           "PING",
           "ms",
           200,
@@ -714,9 +688,9 @@
           "jitterVal",
           pingStats.jitter,
           0,
-          5500,
-          20,
-          35,
+          2000,
+          22,
+          36,
           "JITTER",
           "ms",
           100,
@@ -725,12 +699,14 @@
         markBoxDone("jitterBox");
 
         setActiveBox("dlBox");
+        status.innerText = "Testing Download speed...";
+        const dl = await measureDownloadMbps();
         await smoothStageRise(
           "dlVal",
           dl,
           2,
-          13500,
-          35,
+          12000,
+          36,
           72,
           "DOWNLOAD",
           "Mbps",
@@ -740,11 +716,13 @@
         markBoxDone("dlBox");
 
         setActiveBox("ulBox");
+        status.innerText = "Testing Upload speed...";
+        const ul = await measureUploadMbps();
         await smoothStageRise(
           "ulVal",
           ul,
           2,
-          12500,
+          11000,
           72,
           100,
           "UPLOAD",
@@ -754,16 +732,16 @@
         );
         markBoxDone("ulBox");
 
-        setProgress(100, false);
         setGauge("", "", "", 100, "completed");
         status.innerText = "Test complete!";
       } catch (err) {
         resetBoxes();
-        setProgress(0, false);
         setGauge("ERROR", "--", "", 0, "idle");
         status.innerText = "Some network tests were blocked by browser/network. Try again.";
       } finally {
-        btn.disabled = false;
+        triBtn.disabled = false;
+        triBtn.classList.remove("running");
+        triLabel.innerHTML = "START";
       }
     }
 
