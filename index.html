@@ -329,7 +329,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: rgbFlow 5s linear infinite;
+      animation: rgbFlowSlow 7.5s linear infinite;
     }
 
     .status-line {
@@ -363,7 +363,7 @@
       font-weight: 800;
       letter-spacing: 1.35px;
       color: #e2e8f0;
-      animation: rgbBorderGlow 5s linear infinite;
+      animation: rgbBorderGlowSlow 8s linear infinite;
       transition: transform 0.2s ease;
     }
 
@@ -378,10 +378,10 @@
       background-clip: text;
       color: transparent;
       font-weight: 900;
-      animation: rgbFlow 4.5s linear infinite;
+      animation: rgbFlowSlow 7.5s linear infinite;
     }
 
-    @keyframes rgbFlow {
+    @keyframes rgbFlowSlow {
       0% {
         background-position: 0% center;
       }
@@ -390,7 +390,7 @@
       }
     }
 
-    @keyframes rgbBorderGlow {
+    @keyframes rgbBorderGlowSlow {
       0% {
         border-color: rgba(255, 59, 92, 0.72);
         box-shadow: 0 0 22px rgba(255, 59, 92, 0.28);
