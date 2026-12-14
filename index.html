@@ -15,7 +15,7 @@
 
     body {
       margin: 0;
-      padding: 24px 14px 18px;
+      padding: 24px 14px 20px;
       font-family: "Segoe UI", Arial, sans-serif;
       background:
         radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.24), transparent 40%),
@@ -340,16 +340,41 @@
     }
 
     footer {
-      padding: 14px;
-      color: #94a3b8;
-      font-weight: 600;
-      font-size: 13px;
-      letter-spacing: 1.2px;
+      padding: 16px 14px 8px;
       text-align: center;
     }
 
-    footer span {
-      color: #38bdf8;
+    .creator-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(8, 20, 46, 0.95), rgba(24, 14, 52, 0.95));
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      box-shadow:
+        0 0 24px rgba(56, 189, 248, 0.25),
+        0 0 32px rgba(251, 113, 133, 0.18);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: #7dd3fc;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .creator-pill:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 28px rgba(56, 189, 248, 0.38),
+        0 0 36px rgba(251, 113, 133, 0.28);
+    }
+
+    .creator-pill span {
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #fb7185);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 900;
     }
   </style>
 </head>
@@ -414,7 +439,9 @@
     </div>
   </div>
 
-  <footer>CREATED BY <span>@SHIVANAND ARYAN</span></footer>
+  <footer>
+    <div class="creator-pill">CREATED BY <span>@SHIVANAND ARYAN</span></div>
+  </footer>
 
   <script>
     function getDeviceInfo() {
