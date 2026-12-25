@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Vault Studio | @SHIVANAND ARYAN</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #0f1b33;
+      --panel-2: #162647;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+      --err: #f87171;
+      --border: rgba(148, 163, 184, 0.22);
+    }
+    * { box-sizing: border-box; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+    body {
+      margin: 0;
+      padding: clamp(12px, 3vw, 24px);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: clamp(16px, 3vw, 24px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+    }
+    .chip {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    h1, h2 { margin: 8px 0 6px; }
+    p.sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061021;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .preview-box {
+      margin-top: 16px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(22, 38, 71, 0.45);
+      text-align: center;
+    }
+    canvas { max-width: 100%; border-radius: 10px; background: #fff; }
+    .creator-wrap { display: flex; justify-content: center; margin: 22px 0 8px; }
+    .creator-pill {
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: rgba(15, 27, 51, 0.92);
+      border: 1.5px solid rgba(249, 115, 22, 0.85);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #f97316;
+    }
+    .creator-pill span { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- STEP 1: GOOGLE AUTH + GMAIL OTP -->
+    <div class="card" id="gateCard" style="max-width:500px; margin:36px auto;">
+      <div class="chip">GOOGLE SIGN-IN + GMAIL OTP</div>
+      <h2>Verify Your Session</h2>
+      <p class="sub">First sign in with Google, then verify the OTP sent to your Gmail.</p>
+
+      <button type="button" style="width:100%;" onclick="googleLogin()">Continue with Google</button>
+
+      <div id="otpSection" style="display:none; margin-top:16px; border-top:1px dashed var(--border); padding-top:14px;">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <span class="chip" id="signedEmail"></span>
+          <button type="button" class="btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="sendOtp()">Resend OTP</button>
+        </div>
+        <label for="otpInput">Enter 6-Digit Gmail OTP</label>
+        <div class="row">
+          <input id="otpInput" type="text" maxlength="6" placeholder="123456" style="flex:1;" />
+          <button type="button" onclick="verifyOtp()">Verify OTP</button>
+        </div>
+      </div>
+
+      <div class="msg" id="gateMsg"></div>
+    </div>
+
+    <!-- STEP 2: PDF VAULT STUDIO -->
+    <div id="studioCard" style="display:none;">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <div class="chip">PDF CROP • WATERMARK • BRANDING</div>
+            <h1>PDF Vault Studio</h1>
+          </div>
+          <button type="button" class="btn-ghost" onclick="logoutAll()">Sign Out</button>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div>
+            <label for="pdfFile">Source PDF</label>
+            <input id="pdfFile" type="file" accept="application/pdf" />
+          </div>
+          <div>
+            <label for="logoFile">Custom Watermark Logo (PNG/JPG)</label>
+            <input id="logoFile" type="file" accept="image/png,image/jpeg" />
+          </div>
+          <div>
+            <label for="wmText">Custom Text Watermark</label>
+            <input id="wmText" type="text" value="@SHIVANAND ARYAN" />
+          </div>
+          <div>
+            <label for="cropMargin">Auto-Crop Margin Trim (pt)</label>
+            <input id="cropMargin" type="number" min="0" max="120" value="24" />
+          </div>
+          <div>
+            <label for="scaleFactor">Zoom / Scale After Crop</label>
+            <select id="scaleFactor">
+              <option value="1">1.0x (Fit Page)</option>
+              <option value="1.15" selected>1.15x (Larger Readability)</option>
+              <option value="1.3">1.3x (Max Zoom)</option>
+            </select>
+          </div>
+          <div>
+            <label for="wmOpacity">Watermark Opacity (0.05 - 0.5)</label>
+            <input id="wmOpacity" type="number" step="0.05" min="0.05" max="0.5" value="0.16" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:16px;">
+          <button type="button" onclick="processPdf()">Process &amp; Download PDF</button>
+          <button type="button" class="btn-ghost" onclick="previewPage1()">Preview Page 1</button>
+        </div>
+        <div class="msg" id="studioMsg"></div>
+
+        <div class="preview-box">
+          <div class="sub" style="margin-bottom:8px;">Page 1 Preview</div>
+          <canvas id="previewCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="creator-wrap">
+      <div class="creator-pill">CREATED BY <span>@SHIVANAND ARYAN</span></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC9kcdjrD1uGCkZP_T40X-69JixNBbHM88",
+      authDomain: "admin-king-history.firebaseapp.com",
+      databaseURL: "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "admin-king-history",
+      appId: "1:291513529654:web:1cebfc0ee09026f322ef97"
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    let currentUser = null;
+    let otpChallengeId = "";
+
+    function setMsg(id, text, isErr = false) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = `msg ${isErr ? "err" : "ok"}`;
+    }
+
+    async function callWorker(payload) {
+      const res = await fetch(WORKER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    window.googleLogin = async () => {
+      try {
+        const cred = await signInWithPopup(auth, provider);
+        currentUser = {
+          uid: cred.user.uid,
+          name: cred.user.displayName || "Student",
+          email: cred.user.email || ""
+        };
+        document.getElementById("signedEmail").textContent = currentUser.email;
+        document.getElementById("otpSection").style.display = "block";
+        await window.sendOtp();
+      } catch (e) {
+        setMsg("gateMsg", e?.message || "Google sign-in failed.", true);
+      }
+    };
+
+    window.sendOtp = async () => {
+      if (!currentUser?.email) return;
+      setMsg("gateMsg", "Sending OTP to Gmail...");
+      try {
+        const data = await callWorker({
+          action: "SEND_OTP",
+          email: currentUser.email,
+          uid: currentUser.uid,
+          app: "PDF Vault Studio"
+        });
+        if (data?.ok) {
+          otpChallengeId = data.challengeId || "";
+          setMsg("gateMsg", "OTP sent to your Gmail. Check Inbox/Spam.");
+        } else {
+          setMsg("gateMsg", data?.error || "Worker OTP endpoint not enabled yet.", true);
+        }
+      } catch {
+        setMsg("gateMsg", "Network error while requesting OTP.", true);
+      }
+    };
+
+    window.verifyOtp = async () => {
+      const code = document.getElementById("otpInput").value.trim();
+      if (code.length !== 6) {
+        setMsg("gateMsg", "Enter a valid 6-digit OTP.", true);
+        return;
+      }
+      try {
+        const data = await callWorker({
+          action: "VERIFY_OTP",
+          email: currentUser.email,
+          challengeId: otpChallengeId,
+          otp: code
+        });
+        if (data?.verified) {
+          document.getElementById("gateCard").style.display = "none";
+          document.getElementById("studioCard").style.display = "block";
+          setMsg("studioMsg", `Verified as ${currentUser.email}.`);
+        } else {
+          setMsg("gateMsg", data?.error || "Invalid or expired OTP.", true);
+        }
+      } catch {
+        setMsg("gateMsg", "OTP verification failed.", true);
+      }
+    };
+
+    window.logoutAll = async () => {
+      await signOut(auth).catch(() => {});
+      location.reload();
+    };
+
+    async function readFileBytes(file) {
+      return new Uint8Array(await file.arrayBuffer());
+    }
+
+    window.previewPage1 = async () => {
+      const file = document.getElementById("pdfFile").files[0];
+      if (!file) return setMsg("studioMsg", "Select a PDF first.", true);
+      const bytes = await readFileBytes(file);
+      const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+      const page = await pdf.getPage(1);
+      const vp = page.getViewport({ scale: 1.1 });
+      const canvas = document.getElementById("previewCanvas");
+      canvas.width = vp.width;
+      canvas.height = vp.height;
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+      setMsg("studioMsg", `Loaded PDF with ${pdf.numPages} page(s).`);
+    };
+
+    window.processPdf = async () => {
+      const file = document.getElementById("pdfFile").files[0];
+      if (!file) return setMsg("studioMsg", "Please choose a PDF file.", true);
+
+      setMsg("studioMsg", "Processing PDF (stripping overlay watermarks, cropping, zooming, branding)...");
+      try {
+        const { PDFDocument, rgb, StandardFonts, PDFName } = PDFLib;
+        const srcBytes = await readFileBytes(file);
+        const srcDoc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
+        const outDoc = await PDFDocument.create();
+
+        const font = await outDoc.embedFont(StandardFonts.HelveticaBold);
+        const wmText = (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim();
+        const trimPt = Math.max(0, Number(document.getElementById("cropMargin").value) || 0);
+        const zoom = Math.max(1, Number(document.getElementById("scaleFactor").value) || 1);
+        const opacity = Math.min(0.5, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.16));
+
+        let logoImg = null;
+        const logoFile = document.getElementById("logoFile").files[0];
+        if (logoFile) {
+          const logoBytes = await readFileBytes(logoFile);
+          logoImg = logoFile.type === "image/png"
+            ? await outDoc.embedPng(logoBytes)
+            : await outDoc.embedJpg(logoBytes);
+        }
+
+        const pages = srcDoc.getPages();
+        for (let i = 0; i < pages.length; i++) {
+          const srcPage = pages[i];
+          // Best-effort removal of separate annotation/watermark overlays on page
+          srcPage.node.delete(PDFName.of("Annots"));
+
+          const { width, height } = srcPage.getSize();
+          const cropW = Math.max(200, width - trimPt * 2);
+          const cropH = Math.max(200, height - trimPt * 2);
+
+          const embedded = await outDoc.embedPage(srcPage, {
+            left: trimPt,
+            bottom: trimPt,
+            right: width - trimPt,
+            top: height - trimPt
+          });
+
+          const outPage = outDoc.addPage([cropW, cropH]);
+          const drawW = cropW * zoom;
+          const drawH = cropH * zoom;
+          outPage.drawPage(embedded, {
+            x: (cropW - drawW) / 2,
+            y: (cropH - drawH) / 2,
+            width: drawW,
+            height: drawH
+          });
+
+          // Diagonal text watermark
+          outPage.drawText(wmText, {
+            x: cropW * 0.18,
+            y: cropH * 0.48,
+            size: Math.max(22, cropW * 0.045),
+            font,
+            color: rgb(0.15, 0.25, 0.55),
+            opacity
+          });
+
+          // Custom image logo watermark (top-right / corner)
+          if (logoImg) {
+            const lw = Math.min(90, cropW * 0.16);
+            const lh = (logoImg.height / logoImg.width) * lw;
+            outPage.drawImage(logoImg, {
+              x: cropW - lw - 18,
+              y: cropH - lh - 18,
+              width: lw,
+              height: lh,
+              opacity: Math.min(0.85, opacity + 0.25)
+            });
+          }
+
+          // Footer branding
+          outPage.drawText(`CREATED BY ${wmText}`, {
+            x: 18,
+            y: 12,
+            size: 9,
+            font,
+            color: rgb(0.85, 0.35, 0.05)
+          });
+        }
+
+        const outBytes = await outDoc.save();
+        const blob = new Blob([outBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `vault_${file.name}`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        setMsg("studioMsg", `Done! Exported ${pages.length} page(s) as vault_${file.name}.`);
+      } catch (e) {
+        setMsg("studioMsg", e?.message || "PDF processing failed.", true);
+      }
+    };
+  </script>
+</body>
+</html>
