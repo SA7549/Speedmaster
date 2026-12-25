@@ -59,6 +59,7 @@
       color: var(--ink);
       font-size: 14px;
     }
+    input:disabled, select:disabled { opacity: 0.65; cursor: not-allowed; }
     button {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #061021;
@@ -102,23 +103,27 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- STEP 1: GOOGLE AUTH + GMAIL OTP -->
+    <!-- STEP 1: GOOGLE AUTH + SAME WORKER EMAIL OTP -->
     <div class="card" id="gateCard" style="max-width:500px; margin:36px auto;">
-      <div class="chip">GOOGLE SIGN-IN + GMAIL OTP</div>
+      <div class="chip">GOOGLE SIGN-IN + EMAIL OTP</div>
       <h2>Verify Your Session</h2>
-      <p class="sub">First sign in with Google, then verify the OTP sent to your Gmail.</p>
+      <p class="sub">Sign in with Google, then enter the 6-digit OTP sent to your Gmail.</p>
 
-      <button type="button" style="width:100%;" onclick="googleLogin()">Continue with Google</button>
+      <button type="button" style="width:100%;" id="googleLoginBtn" onclick="googleLogin()">Continue with Google</button>
 
       <div id="otpSection" style="display:none; margin-top:16px; border-top:1px dashed var(--border); padding-top:14px;">
         <div class="row" style="justify-content:space-between; margin-bottom:8px;">
           <span class="chip" id="signedEmail"></span>
-          <button type="button" class="btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="sendOtp()">Resend OTP</button>
+          <button type="button" class="btn-ghost" id="resendOtpBtn" style="padding:6px 10px; font-size:12px;" onclick="sendOtp()">Resend OTP</button>
         </div>
-        <label for="otpInput">Enter 6-Digit Gmail OTP</label>
+        <div class="sub" id="otpInfoText" style="margin-bottom:8px;"></div>
+        <label for="otpInput">Enter 6-Digit OTP</label>
         <div class="row">
-          <input id="otpInput" type="text" maxlength="6" placeholder="123456" style="flex:1;" />
-          <button type="button" onclick="verifyOtp()">Verify OTP</button>
+          <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="flex:1;" />
+          <button type="button" id="verifyOtpBtn" onclick="verifyOtp()">Verify OTP</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button type="button" class="btn-ghost" style="width:100%; padding:8px;" onclick="logoutAll()">Start Over / Switch Account</button>
         </div>
       </div>
 
@@ -130,7 +135,7 @@
       <div class="card">
         <div class="row" style="justify-content:space-between;">
           <div>
-            <div class="chip">PDF CROP • WATERMARK • BRANDING</div>
+            <div class="chip">PDF CROP &bull; WATERMARK &bull; BRANDING</div>
             <h1>PDF Vault Studio</h1>
           </div>
           <button type="button" class="btn-ghost" onclick="logoutAll()">Sign Out</button>
@@ -142,11 +147,11 @@
             <input id="pdfFile" type="file" accept="application/pdf" />
           </div>
           <div>
-            <label for="logoFile">Custom Watermark Logo (PNG/JPG)</label>
+            <label for="logoFile">Saved Watermark Logo (PNG/JPG)</label>
             <input id="logoFile" type="file" accept="image/png,image/jpeg" />
           </div>
           <div>
-            <label for="wmText">Custom Text Watermark</label>
+            <label for="wmText">Saved Text Watermark</label>
             <input id="wmText" type="text" value="@SHIVANAND ARYAN" />
           </div>
           <div>
@@ -170,6 +175,8 @@
         <div class="row" style="margin-top:16px;">
           <button type="button" onclick="processPdf()">Process &amp; Download PDF</button>
           <button type="button" class="btn-ghost" onclick="previewPage1()">Preview Page 1</button>
+          <button type="button" class="btn-ghost" id="editPresetBtn" onclick="togglePresetEdit(true)" style="display:none;">Edit Preset</button>
+          <button type="button" class="btn-ghost" id="savePresetBtn" onclick="savePresetLock()">Save &amp; Lock Preset</button>
         </div>
         <div class="msg" id="studioMsg"></div>
 
@@ -200,6 +207,9 @@
       appId: "1:291513529654:web:1cebfc0ee09026f322ef97"
     };
 
+    const PRESET_KEY = "pdfVaultPresetV1";
+    const LOCKABLE_IDS = ["wmText", "logoFile", "cropMargin", "scaleFactor", "wmOpacity"];
+
     const app = initializeApp(FIREBASE_CONFIG);
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
@@ -210,6 +220,10 @@
 
     let currentUser = null;
     let otpChallengeId = "";
+    let maskedEmail = "";
+    let sessionToken = "";
+    let savedLogoDataUrl = "";
+    let savedLogoType = "image/png";
 
     function setMsg(id, text, isErr = false) {
       const el = document.getElementById(id);
@@ -223,10 +237,17 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      return res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || "Worker request failed.");
+      }
+      return data;
     }
 
     window.googleLogin = async () => {
+      const btn = document.getElementById("googleLoginBtn");
+      btn.disabled = true;
+      setMsg("gateMsg", "Signing in with Google...");
       try {
         const cred = await signInWithPopup(auth, provider);
         currentUser = {
@@ -239,52 +260,67 @@
         await window.sendOtp();
       } catch (e) {
         setMsg("gateMsg", e?.message || "Google sign-in failed.", true);
+      } finally {
+        btn.disabled = false;
       }
     };
 
     window.sendOtp = async () => {
       if (!currentUser?.email) return;
-      setMsg("gateMsg", "Sending OTP to Gmail...");
+      const btn = document.getElementById("resendOtpBtn");
+      btn.disabled = true;
+      setMsg("gateMsg", "Sending OTP to your Gmail...");
       try {
         const data = await callWorker({
-          action: "SEND_OTP",
+          action: "ADMIN_SEND_OTP",
+          channel: "email",
+          adminName: currentUser.name,
           email: currentUser.email,
           uid: currentUser.uid,
           app: "PDF Vault Studio"
         });
-        if (data?.ok) {
-          otpChallengeId = data.challengeId || "";
-          setMsg("gateMsg", "OTP sent to your Gmail. Check Inbox/Spam.");
-        } else {
-          setMsg("gateMsg", data?.error || "Worker OTP endpoint not enabled yet.", true);
-        }
-      } catch {
-        setMsg("gateMsg", "Network error while requesting OTP.", true);
+        otpChallengeId = data.challengeId || "";
+        maskedEmail = data.maskedEmail || currentUser.email;
+        document.getElementById("otpInfoText").textContent =
+          `OTP sent to ${maskedEmail} (valid for 5 min).`;
+        setMsg("gateMsg", "Check Inbox/Spam for the 6-digit OTP.");
+        document.getElementById("otpInput").focus();
+      } catch (e) {
+        setMsg("gateMsg", e?.message || "Could not send OTP.", true);
+      } finally {
+        btn.disabled = false;
       }
     };
 
     window.verifyOtp = async () => {
-      const code = document.getElementById("otpInput").value.trim();
-      if (code.length !== 6) {
-        setMsg("gateMsg", "Enter a valid 6-digit OTP.", true);
+      const otp = document.getElementById("otpInput").value.trim();
+      const btn = document.getElementById("verifyOtpBtn");
+      if (!/^\d{4,8}$/.test(otp)) {
+        setMsg("gateMsg", "Enter a valid OTP.", true);
         return;
       }
+      btn.disabled = true;
+      setMsg("gateMsg", "Verifying OTP...");
       try {
         const data = await callWorker({
-          action: "VERIFY_OTP",
-          email: currentUser.email,
+          action: "ADMIN_VERIFY_OTP",
           challengeId: otpChallengeId,
-          otp: code
+          email: currentUser.email,
+          otp
         });
-        if (data?.verified) {
+        if (data.verified || data.ok) {
+          sessionToken = data.sessionToken || "";
           document.getElementById("gateCard").style.display = "none";
           document.getElementById("studioCard").style.display = "block";
+          loadSavedPreset();
           setMsg("studioMsg", `Verified as ${currentUser.email}.`);
         } else {
-          setMsg("gateMsg", data?.error || "Invalid or expired OTP.", true);
+          setMsg("gateMsg", data.error || "Invalid or expired OTP.", true);
         }
-      } catch {
-        setMsg("gateMsg", "OTP verification failed.", true);
+      } catch (e) {
+        setMsg("gateMsg", e?.message || "OTP verification failed.", true);
+      } finally {
+        btn.disabled = false;
       }
     };
 
@@ -293,6 +329,84 @@
       location.reload();
     };
 
+    // ===== PRESET EDIT / LOCK =====
+    function setPresetLocked(locked) {
+      LOCKABLE_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = locked;
+      });
+      document.getElementById("editPresetBtn").style.display = locked ? "inline-block" : "none";
+      document.getElementById("savePresetBtn").style.display = locked ? "none" : "inline-block";
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || ""));
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function dataUrlToBytes(dataUrl) {
+      const base64 = dataUrl.split(",")[1] || "";
+      const bin = atob(base64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    window.togglePresetEdit = (unlock) => {
+      if (unlock) {
+        setPresetLocked(false);
+        setMsg("studioMsg", "Preset unlocked. Edit watermark/logo and click Save & Lock Preset.");
+      }
+    };
+
+    window.savePresetLock = async () => {
+      const logoFile = document.getElementById("logoFile").files[0];
+      if (logoFile) {
+        savedLogoDataUrl = await fileToDataUrl(logoFile);
+        savedLogoType = logoFile.type || "image/png";
+      }
+      const preset = {
+        wmText: (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim(),
+        cropMargin: Math.max(0, Number(document.getElementById("cropMargin").value) || 0),
+        scaleFactor: Number(document.getElementById("scaleFactor").value) || 1.15,
+        wmOpacity: Math.min(0.5, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.16)),
+        logoDataUrl: savedLogoDataUrl,
+        logoType: savedLogoType
+      };
+      try {
+        localStorage.setItem(PRESET_KEY, JSON.stringify(preset));
+        setPresetLocked(true);
+        setMsg("studioMsg", "Watermark & logo saved and locked. Click Edit Preset to change.");
+      } catch {
+        setMsg("studioMsg", "Logo file is too large for browser storage; use a smaller PNG/JPG.", true);
+      }
+    };
+
+    function loadSavedPreset() {
+      try {
+        const raw = localStorage.getItem(PRESET_KEY);
+        if (!raw) {
+          setPresetLocked(false);
+          return;
+        }
+        const p = JSON.parse(raw);
+        if (p.wmText) document.getElementById("wmText").value = p.wmText;
+        if (p.cropMargin !== undefined) document.getElementById("cropMargin").value = p.cropMargin;
+        if (p.scaleFactor !== undefined) document.getElementById("scaleFactor").value = p.scaleFactor;
+        if (p.wmOpacity !== undefined) document.getElementById("wmOpacity").value = p.wmOpacity;
+        savedLogoDataUrl = p.logoDataUrl || "";
+        savedLogoType = p.logoType || "image/png";
+        setPresetLocked(true);
+      } catch {
+        setPresetLocked(false);
+      }
+    }
+
+    // ===== PDF PROCESSING =====
     async function readFileBytes(file) {
       return new Uint8Array(await file.arrayBuffer());
     }
@@ -315,7 +429,7 @@
       const file = document.getElementById("pdfFile").files[0];
       if (!file) return setMsg("studioMsg", "Please choose a PDF file.", true);
 
-      setMsg("studioMsg", "Processing PDF (stripping overlay watermarks, cropping, zooming, branding)...");
+      setMsg("studioMsg", "Processing PDF...");
       try {
         const { PDFDocument, rgb, StandardFonts, PDFName } = PDFLib;
         const srcBytes = await readFileBytes(file);
@@ -335,12 +449,16 @@
           logoImg = logoFile.type === "image/png"
             ? await outDoc.embedPng(logoBytes)
             : await outDoc.embedJpg(logoBytes);
+        } else if (savedLogoDataUrl) {
+          const logoBytes = dataUrlToBytes(savedLogoDataUrl);
+          logoImg = savedLogoType === "image/png" || savedLogoDataUrl.startsWith("data:image/png")
+            ? await outDoc.embedPng(logoBytes)
+            : await outDoc.embedJpg(logoBytes);
         }
 
         const pages = srcDoc.getPages();
         for (let i = 0; i < pages.length; i++) {
           const srcPage = pages[i];
-          // Best-effort removal of separate annotation/watermark overlays on page
           srcPage.node.delete(PDFName.of("Annots"));
 
           const { width, height } = srcPage.getSize();
@@ -364,7 +482,6 @@
             height: drawH
           });
 
-          // Diagonal text watermark
           outPage.drawText(wmText, {
             x: cropW * 0.18,
             y: cropH * 0.48,
@@ -374,7 +491,6 @@
             opacity
           });
 
-          // Custom image logo watermark (top-right / corner)
           if (logoImg) {
             const lw = Math.min(90, cropW * 0.16);
             const lh = (logoImg.height / logoImg.width) * lw;
@@ -387,7 +503,6 @@
             });
           }
 
-          // Footer branding
           outPage.drawText(`CREATED BY ${wmText}`, {
             x: 18,
             y: 12,
@@ -411,6 +526,13 @@
         setMsg("studioMsg", e?.message || "PDF processing failed.", true);
       }
     };
+
+    document.getElementById("otpInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        window.verifyOtp();
+      }
+    });
   </script>
 </body>
 </html>
