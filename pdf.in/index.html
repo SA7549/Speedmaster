@@ -166,36 +166,19 @@
     <div class="tri-frame">
       <div class="chip">VAULT GATEWAY</div>
       <div class="tri-title">PDF Vault Studio</div>
-      <p class="tri-sub">Triangle curtain open karke Google Sign-In aur Gmail OTP verify karein.</p>
+      <p class="tri-sub">Triangle curtain open karke Google Sign-In se studio unlock karein.</p>
       <button type="button" class="tri-btn" onclick="openTriangleCurtain()">Enter Studio &rarr;</button>
     </div>
   </div>
 
   <div class="wrap">
-    <!-- STEP 1: GOOGLE AUTH + WORKER EMAIL OTP -->
-    <div class="card" id="gateCard" style="max-width:500px; margin:36px auto;">
-      <div class="chip">GOOGLE SIGN-IN + EMAIL OTP</div>
-      <h2>Verify Your Session</h2>
-      <p class="sub">Sign in with Google, then enter the 6-digit OTP sent to your Gmail.</p>
+    <!-- STEP 1: GOOGLE AUTH ONLY -->
+    <div class="card" id="gateCard" style="max-width:500px; margin:36px auto; text-align:center;">
+      <div class="chip">GOOGLE SIGN-IN</div>
+      <h2>Sign in to PDF Vault Studio</h2>
+      <p class="sub">Apne Google account se sign in karein aur seedha PDF Studio kholein.</p>
 
       <button type="button" style="width:100%;" id="googleLoginBtn" onclick="googleLogin()">Continue with Google</button>
-
-      <div id="otpSection" style="display:none; margin-top:16px; border-top:1px dashed var(--border); padding-top:14px;">
-        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <span class="chip" id="signedEmail"></span>
-          <button type="button" class="btn-ghost" id="resendOtpBtn" style="padding:6px 10px; font-size:12px;" onclick="sendOtp()">Resend OTP</button>
-        </div>
-        <div class="sub" id="otpInfoText" style="margin-bottom:8px;"></div>
-        <label for="otpInput">Enter 6-Digit OTP</label>
-        <div class="row">
-          <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" style="flex:1;" />
-          <button type="button" id="verifyOtpBtn" onclick="verifyOtp()">Verify OTP</button>
-        </div>
-        <div class="row" style="margin-top:8px;">
-          <button type="button" class="btn-ghost" style="width:100%; padding:8px;" onclick="logoutAll()">Start Over / Switch Account</button>
-        </div>
-      </div>
-
       <div class="msg" id="gateMsg"></div>
     </div>
 
@@ -204,7 +187,7 @@
       <div class="card">
         <div class="row" style="justify-content:space-between;">
           <div>
-            <div class="chip">PDF CROP &bull; WATERMARK &bull; BRANDING</div>
+            <div class="chip" id="userChip">PDF CROP &bull; WATERMARK &bull; BRANDING</div>
             <h1>PDF Vault Studio</h1>
           </div>
           <button type="button" class="btn-ghost" onclick="logoutAll()">Sign Out</button>
@@ -265,9 +248,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-    const WORKER_API_URL = "https://potal-guard.opchallenge007.workers.dev";
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyC9kcdjrD1uGCkZP_T40X-69JixNBbHM88",
       authDomain: "admin-king-history.firebaseapp.com",
@@ -287,9 +269,6 @@
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-    let currentUser = null;
-    let otpChallengeId = "";
-    let maskedEmail = "";
     let savedLogoDataUrl = "";
     let savedLogoType = "image/png";
 
@@ -306,17 +285,12 @@
       el.className = `msg ${isErr ? "err" : "ok"}`;
     }
 
-    async function callWorker(payload) {
-      const res = await fetch(WORKER_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || `Worker HTTP ${res.status}`);
-      }
-      return data;
+    function openStudioForUser(u) {
+      document.getElementById("gateCard").style.display = "none";
+      document.getElementById("studioCard").style.display = "block";
+      document.getElementById("userChip").textContent = `${u.displayName || "Student"} • ${u.email || ""}`;
+      loadSavedPreset();
+      setMsg("studioMsg", `Signed in as ${u.email || "Student"}.`);
     }
 
     window.googleLogin = async () => {
@@ -325,74 +299,9 @@
       setMsg("gateMsg", "Signing in with Google...");
       try {
         const cred = await signInWithPopup(auth, provider);
-        currentUser = {
-          uid: cred.user.uid,
-          name: cred.user.displayName || "Student",
-          email: cred.user.email || ""
-        };
-        document.getElementById("signedEmail").textContent = currentUser.email;
-        document.getElementById("otpSection").style.display = "block";
-        await window.sendOtp();
+        openStudioForUser(cred.user);
       } catch (e) {
         setMsg("gateMsg", e?.message || "Google sign-in failed.", true);
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.sendOtp = async () => {
-      if (!currentUser?.email) return;
-      const btn = document.getElementById("resendOtpBtn");
-      btn.disabled = true;
-      setMsg("gateMsg", "Requesting OTP from Worker...");
-      try {
-        const data = await callWorker({
-          action: "ADMIN_SEND_OTP",
-          channel: "email",
-          adminName: currentUser.name,
-          email: currentUser.email,
-          uid: currentUser.uid,
-          app: "PDF Vault Studio"
-        });
-        otpChallengeId = data.challengeId || "";
-        maskedEmail = data.maskedEmail || currentUser.email;
-        document.getElementById("otpInfoText").textContent =
-          `OTP sent to ${maskedEmail} (valid for 5 min).`;
-        setMsg("gateMsg", "Check Inbox/Spam. Agar mail na aaye toh Worker email provider check karein.");
-        document.getElementById("otpInput").focus();
-      } catch (e) {
-        setMsg("gateMsg", `OTP mail failed: ${e?.message || "Worker error"}`, true);
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.verifyOtp = async () => {
-      const otp = document.getElementById("otpInput").value.trim();
-      const btn = document.getElementById("verifyOtpBtn");
-      if (!/^\d{4,8}$/.test(otp)) {
-        setMsg("gateMsg", "Enter a valid OTP.", true);
-        return;
-      }
-      btn.disabled = true;
-      setMsg("gateMsg", "Verifying OTP...");
-      try {
-        const data = await callWorker({
-          action: "ADMIN_VERIFY_OTP",
-          challengeId: otpChallengeId,
-          email: currentUser.email,
-          otp
-        });
-        if (data.verified || data.ok) {
-          document.getElementById("gateCard").style.display = "none";
-          document.getElementById("studioCard").style.display = "block";
-          loadSavedPreset();
-          setMsg("studioMsg", `Verified as ${currentUser.email}.`);
-        } else {
-          setMsg("gateMsg", data.error || "Invalid or expired OTP.", true);
-        }
-      } catch (e) {
-        setMsg("gateMsg", e?.message || "OTP verification failed.", true);
       } finally {
         btn.disabled = false;
       }
@@ -402,6 +311,10 @@
       await signOut(auth).catch(() => {});
       location.reload();
     };
+
+    onAuthStateChanged(auth, (u) => {
+      if (u?.email) openStudioForUser(u);
+    });
 
     // ===== PRESET EDIT / LOCK =====
     function setPresetLocked(locked) {
@@ -568,10 +481,6 @@
         setMsg("studioMsg", e?.message || "PDF processing failed.", true);
       }
     };
-
-    document.getElementById("otpInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); window.verifyOtp(); }
-    });
   </script>
 </body>
 </html>
