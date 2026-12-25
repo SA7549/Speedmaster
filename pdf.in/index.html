@@ -27,7 +27,66 @@
         var(--bg);
       color: var(--ink);
       min-height: 100dvh;
+      overflow-x: hidden;
     }
+
+    /* ===== TRIANGLE CURTAIN OVERLAY ===== */
+    .tri-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.22), transparent 55%),
+        linear-gradient(160deg, #060d1f 0%, #172554 50%, #312e81 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+      -webkit-clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+      transition: clip-path 0.95s cubic-bezier(0.77, 0, 0.175, 1),
+                  -webkit-clip-path 0.95s cubic-bezier(0.77, 0, 0.175, 1),
+                  opacity 0.45s ease 0.55s;
+    }
+    .tri-curtain.open {
+      clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%);
+      -webkit-clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .tri-frame {
+      position: relative;
+      text-align: center;
+      color: #fff;
+      padding: 44px 28px;
+      max-width: 540px;
+      transition: transform 0.45s ease, opacity 0.35s ease;
+    }
+    .tri-frame::before {
+      content: "";
+      position: absolute;
+      inset: -38px -64px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.12));
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      -webkit-clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      z-index: -1;
+      filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55));
+    }
+    .tri-curtain.open .tri-frame { transform: scale(1.22); opacity: 0; }
+    .tri-title { margin: 12px 0 8px; font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 900; }
+    .tri-sub { margin: 0 0 22px; color: #cbd5e1; font-size: 14px; }
+    .tri-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061021;
+      border: none;
+      padding: 13px 32px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
+    }
+
     .wrap { max-width: 980px; margin: 0 auto; }
     .card {
       background: var(--panel);
@@ -102,8 +161,18 @@
   </style>
 </head>
 <body>
+  <!-- ===== TRIANGLE CURTAIN ===== -->
+  <div class="tri-curtain" id="triCurtain">
+    <div class="tri-frame">
+      <div class="chip">VAULT GATEWAY</div>
+      <div class="tri-title">PDF Vault Studio</div>
+      <p class="tri-sub">Triangle curtain open karke Google Sign-In aur Gmail OTP verify karein.</p>
+      <button type="button" class="tri-btn" onclick="openTriangleCurtain()">Enter Studio &rarr;</button>
+    </div>
+  </div>
+
   <div class="wrap">
-    <!-- STEP 1: GOOGLE AUTH + SAME WORKER EMAIL OTP -->
+    <!-- STEP 1: GOOGLE AUTH + WORKER EMAIL OTP -->
     <div class="card" id="gateCard" style="max-width:500px; margin:36px auto;">
       <div class="chip">GOOGLE SIGN-IN + EMAIL OTP</div>
       <h2>Verify Your Session</h2>
@@ -221,9 +290,15 @@
     let currentUser = null;
     let otpChallengeId = "";
     let maskedEmail = "";
-    let sessionToken = "";
     let savedLogoDataUrl = "";
     let savedLogoType = "image/png";
+
+    window.openTriangleCurtain = () => {
+      const el = document.getElementById("triCurtain");
+      if (!el) return;
+      el.classList.add("open");
+      setTimeout(() => { el.style.display = "none"; }, 1050);
+    };
 
     function setMsg(id, text, isErr = false) {
       const el = document.getElementById(id);
@@ -239,7 +314,7 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.ok === false) {
-        throw new Error(data.error || "Worker request failed.");
+        throw new Error(data.error || `Worker HTTP ${res.status}`);
       }
       return data;
     }
@@ -269,7 +344,7 @@
       if (!currentUser?.email) return;
       const btn = document.getElementById("resendOtpBtn");
       btn.disabled = true;
-      setMsg("gateMsg", "Sending OTP to your Gmail...");
+      setMsg("gateMsg", "Requesting OTP from Worker...");
       try {
         const data = await callWorker({
           action: "ADMIN_SEND_OTP",
@@ -283,10 +358,10 @@
         maskedEmail = data.maskedEmail || currentUser.email;
         document.getElementById("otpInfoText").textContent =
           `OTP sent to ${maskedEmail} (valid for 5 min).`;
-        setMsg("gateMsg", "Check Inbox/Spam for the 6-digit OTP.");
+        setMsg("gateMsg", "Check Inbox/Spam. Agar mail na aaye toh Worker email provider check karein.");
         document.getElementById("otpInput").focus();
       } catch (e) {
-        setMsg("gateMsg", e?.message || "Could not send OTP.", true);
+        setMsg("gateMsg", `OTP mail failed: ${e?.message || "Worker error"}`, true);
       } finally {
         btn.disabled = false;
       }
@@ -309,7 +384,6 @@
           otp
         });
         if (data.verified || data.ok) {
-          sessionToken = data.sessionToken || "";
           document.getElementById("gateCard").style.display = "none";
           document.getElementById("studioCard").style.display = "block";
           loadSavedPreset();
@@ -380,19 +454,16 @@
       try {
         localStorage.setItem(PRESET_KEY, JSON.stringify(preset));
         setPresetLocked(true);
-        setMsg("studioMsg", "Watermark & logo saved and locked. Click Edit Preset to change.");
+        setMsg("studioMsg", "Watermark & logo saved and locked.");
       } catch {
-        setMsg("studioMsg", "Logo file is too large for browser storage; use a smaller PNG/JPG.", true);
+        setMsg("studioMsg", "Logo file is too large for browser storage.", true);
       }
     };
 
     function loadSavedPreset() {
       try {
         const raw = localStorage.getItem(PRESET_KEY);
-        if (!raw) {
-          setPresetLocked(false);
-          return;
-        }
+        if (!raw) return setPresetLocked(false);
         const p = JSON.parse(raw);
         if (p.wmText) document.getElementById("wmText").value = p.wmText;
         if (p.cropMargin !== undefined) document.getElementById("cropMargin").value = p.cropMargin;
@@ -428,7 +499,6 @@
     window.processPdf = async () => {
       const file = document.getElementById("pdfFile").files[0];
       if (!file) return setMsg("studioMsg", "Please choose a PDF file.", true);
-
       setMsg("studioMsg", "Processing PDF...");
       try {
         const { PDFDocument, rgb, StandardFonts, PDFName } = PDFLib;
@@ -446,9 +516,7 @@
         const logoFile = document.getElementById("logoFile").files[0];
         if (logoFile) {
           const logoBytes = await readFileBytes(logoFile);
-          logoImg = logoFile.type === "image/png"
-            ? await outDoc.embedPng(logoBytes)
-            : await outDoc.embedJpg(logoBytes);
+          logoImg = logoFile.type === "image/png" ? await outDoc.embedPng(logoBytes) : await outDoc.embedJpg(logoBytes);
         } else if (savedLogoDataUrl) {
           const logoBytes = dataUrlToBytes(savedLogoDataUrl);
           logoImg = savedLogoType === "image/png" || savedLogoDataUrl.startsWith("data:image/png")
@@ -460,55 +528,30 @@
         for (let i = 0; i < pages.length; i++) {
           const srcPage = pages[i];
           srcPage.node.delete(PDFName.of("Annots"));
-
           const { width, height } = srcPage.getSize();
           const cropW = Math.max(200, width - trimPt * 2);
           const cropH = Math.max(200, height - trimPt * 2);
-
           const embedded = await outDoc.embedPage(srcPage, {
-            left: trimPt,
-            bottom: trimPt,
-            right: width - trimPt,
-            top: height - trimPt
+            left: trimPt, bottom: trimPt, right: width - trimPt, top: height - trimPt
           });
-
           const outPage = outDoc.addPage([cropW, cropH]);
           const drawW = cropW * zoom;
           const drawH = cropH * zoom;
-          outPage.drawPage(embedded, {
-            x: (cropW - drawW) / 2,
-            y: (cropH - drawH) / 2,
-            width: drawW,
-            height: drawH
-          });
-
+          outPage.drawPage(embedded, { x: (cropW - drawW) / 2, y: (cropH - drawH) / 2, width: drawW, height: drawH });
           outPage.drawText(wmText, {
-            x: cropW * 0.18,
-            y: cropH * 0.48,
-            size: Math.max(22, cropW * 0.045),
-            font,
-            color: rgb(0.15, 0.25, 0.55),
-            opacity
+            x: cropW * 0.18, y: cropH * 0.48, size: Math.max(22, cropW * 0.045),
+            font, color: rgb(0.15, 0.25, 0.55), opacity
           });
-
           if (logoImg) {
             const lw = Math.min(90, cropW * 0.16);
             const lh = (logoImg.height / logoImg.width) * lw;
             outPage.drawImage(logoImg, {
-              x: cropW - lw - 18,
-              y: cropH - lh - 18,
-              width: lw,
-              height: lh,
+              x: cropW - lw - 18, y: cropH - lh - 18, width: lw, height: lh,
               opacity: Math.min(0.85, opacity + 0.25)
             });
           }
-
           outPage.drawText(`CREATED BY ${wmText}`, {
-            x: 18,
-            y: 12,
-            size: 9,
-            font,
-            color: rgb(0.85, 0.35, 0.05)
+            x: 18, y: 12, size: 9, font, color: rgb(0.85, 0.35, 0.05)
           });
         }
 
@@ -520,7 +563,6 @@
         a.download = `vault_${file.name}`;
         a.click();
         URL.revokeObjectURL(url);
-
         setMsg("studioMsg", `Done! Exported ${pages.length} page(s) as vault_${file.name}.`);
       } catch (e) {
         setMsg("studioMsg", e?.message || "PDF processing failed.", true);
@@ -528,10 +570,7 @@
     };
 
     document.getElementById("otpInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        window.verifyOtp();
-      }
+      if (e.key === "Enter") { e.preventDefault(); window.verifyOtp(); }
     });
   </script>
 </body>
