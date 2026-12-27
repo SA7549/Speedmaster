@@ -42,7 +42,6 @@ body{
 }
 @keyframes gridDrift{to{background-position:44px 44px}}
 
-/* Floating PDF pages */
 .pdf-float{
   position:absolute;width:56px;height:74px;
   border-radius:6px;background:linear-gradient(160deg,#162647,#0f1b33);
@@ -68,7 +67,6 @@ body{
   100%{transform:translateY(-115vh) rotate(22deg) scale(1.15);opacity:0}
 }
 
-/* Scanning line */
 .scan-beam{
   position:absolute;left:0;right:0;height:2px;
   background:linear-gradient(90deg,transparent,rgba(56,189,248,0.9),rgba(129,140,248,0.9),transparent);
@@ -83,7 +81,6 @@ body{
 }
 .beam-2{animation-delay:2.7s;background:linear-gradient(90deg,transparent,rgba(249,115,22,0.7),transparent);box-shadow:0 0 14px 1px rgba(249,115,22,0.6)}
 
-/* Floating orange particles */
 .pdf-spark{
   position:absolute;border-radius:50%;
   background:radial-gradient(circle,#f97316,transparent 70%);
@@ -118,7 +115,6 @@ body{
   50%{box-shadow:0 0 16px rgba(56,189,248,0.35)}
 }
 
-/* Typewriter title */
 .tw-title{white-space:pre;display:inline-block;overflow:hidden}
 .tw-title .cur{
   display:inline-block;width:2px;height:1em;vertical-align:text-bottom;
@@ -127,7 +123,6 @@ body{
 }
 @keyframes curBlink{50%{opacity:0}}
 
-/* Shield / unlock icon animation */
 .shield-ic{
   display:inline-block;vertical-align:middle;
   animation:shieldPulse 2.4s ease-in-out infinite;
@@ -161,7 +156,132 @@ button:disabled{opacity:0.5;cursor:not-allowed}
 .ok{color:var(--ok)}
 .err{color:var(--err)}
 
-/* Preview box with scan line */
+/* ===== LOCKED WATERMARK DISPLAY ===== */
+.wm-locked{
+  padding:13px 16px;
+  border-radius:12px;
+  background:linear-gradient(135deg,rgba(56,189,248,0.20),rgba(129,140,248,0.20));
+  border:1.5px solid var(--accent);
+  font-weight:900;letter-spacing:0.12em;
+  color:var(--accent);text-align:center;font-size:15px;
+  box-shadow:0 0 22px rgba(56,189,248,0.35),inset 0 0 12px rgba(56,189,248,0.12);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  animation:wmLockGlow 2.4s ease-in-out infinite;
+  position:relative;overflow:hidden;
+}
+.wm-locked::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,0.18) 45%,transparent 60%);
+  background-size:250% 100%;
+  animation:wmLockSweep 3.2s linear infinite;
+  pointer-events:none;
+}
+@keyframes wmLockGlow{
+  0%,100%{box-shadow:0 0 22px rgba(56,189,248,0.35),inset 0 0 12px rgba(56,189,248,0.12)}
+  50%{box-shadow:0 0 34px rgba(56,189,248,0.65),inset 0 0 16px rgba(56,189,248,0.24)}
+}
+@keyframes wmLockSweep{from{background-position:200% 0}to{background-position:-100% 0}}
+.wm-locked .lock-ic{font-size:18px;animation:lockJiggle 2.2s ease-in-out infinite}
+@keyframes lockJiggle{
+  0%,88%,100%{transform:rotate(0deg)}
+  90%{transform:rotate(-12deg)}
+  93%{transform:rotate(12deg)}
+  96%{transform:rotate(-8deg)}
+}
+
+/* ===== LOGO UPLOAD UI (first-time only) ===== */
+.logo-upload{
+  padding:16px;
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(249,115,22,0.14),rgba(129,140,248,0.14));
+  border:1.5px dashed rgba(249,115,22,0.7);
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.logo-upload::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,0.1) 45%,transparent 60%);
+  background-size:250% 100%;
+  animation:wmLockSweep 3.8s linear infinite;
+  pointer-events:none;
+}
+.logo-upload .banner{
+  font-weight:900;font-size:14px;color:#fde047;
+  letter-spacing:0.08em;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.logo-upload .banner .ic{font-size:18px;animation:lockJiggle 2.4s ease-in-out infinite}
+.logo-upload .hint{
+  font-size:11px;color:var(--muted);margin-top:8px;
+  line-height:1.4;
+}
+.logo-upload input[type="file"]{
+  background:rgba(15,27,51,0.9);
+  margin-bottom:10px;
+}
+.logo-upload button{
+  width:100%;max-width:340px;margin:0 auto;
+  background:linear-gradient(135deg,#f97316,#f43f5e);
+  color:#fff;
+  padding:12px 20px;
+}
+
+/* ===== LOCKED LOGO DISPLAY ===== */
+.logo-locked{
+  padding:14px 18px;
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(129,140,248,0.20),rgba(56,189,248,0.16));
+  border:1.5px solid rgba(129,140,248,0.8);
+  display:flex;align-items:center;justify-content:flex-start;gap:16px;
+  box-shadow:0 0 26px rgba(129,140,248,0.35),inset 0 0 14px rgba(129,140,248,0.12);
+  animation:logoLockGlow 2.8s ease-in-out infinite;
+  position:relative;overflow:hidden;
+  cursor:pointer;
+  user-select:none;
+}
+.logo-locked::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,0.14) 45%,transparent 60%);
+  background-size:250% 100%;
+  animation:wmLockSweep 3.6s linear infinite;
+  pointer-events:none;
+}
+@keyframes logoLockGlow{
+  0%,100%{box-shadow:0 0 26px rgba(129,140,248,0.35),inset 0 0 14px rgba(129,140,248,0.12)}
+  50%{box-shadow:0 0 38px rgba(129,140,248,0.6),inset 0 0 18px rgba(129,140,248,0.22)}
+}
+.logo-locked img{
+  width:64px;height:64px;
+  border-radius:12px;
+  object-fit:cover;
+  box-shadow:0 4px 16px rgba(0,0,0,0.55),0 0 22px rgba(56,189,248,0.45);
+  animation:logoBob 3.4s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes logoBob{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-4px) rotate(2deg)}
+}
+.logo-locked .logo-meta{
+  display:flex;flex-direction:column;
+  text-align:left;gap:5px;flex:1;position:relative;z-index:1;
+}
+.logo-locked .logo-meta .ttl{
+  font-weight:900;font-size:15px;color:#e0e7ff;
+  letter-spacing:0.06em;
+  display:flex;align-items:center;gap:6px;
+}
+.logo-locked .logo-meta .sub{
+  font-size:11.5px;color:var(--muted);font-weight:700;
+  letter-spacing:0.04em;line-height:1.45;
+}
+.logo-locked .lock-ic{
+  font-size:22px;
+  animation:lockJiggle 2.4s ease-in-out infinite;
+  position:relative;z-index:1;
+}
+
 .preview-box{
   margin-top:16px;border:1px dashed var(--border);border-radius:14px;
   padding:14px;background:rgba(22,38,71,0.45);text-align:center;
@@ -182,7 +302,6 @@ button:disabled{opacity:0.5;cursor:not-allowed}
 }
 canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 auto}
 
-/* Processing progress bar */
 .pdf-progress{
   margin-top:14px;padding:12px 14px;border-radius:12px;
   background:rgba(22,38,71,0.6);border:1px solid var(--border);
@@ -227,7 +346,6 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
   50%{box-shadow:0 0 30px rgba(249,115,22,0.55)}
 }
 
-/* Watermark shimmer on preview */
 .wm-shimmer{
   position:absolute;inset:0;pointer-events:none;z-index:1;
   background:linear-gradient(115deg,transparent 30%,rgba(56,189,248,0.08) 45%,rgba(129,140,248,0.12) 50%,rgba(56,189,248,0.08) 55%,transparent 70%);
@@ -236,6 +354,24 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
   border-radius:10px;
 }
 @keyframes wmSweep{from{background-position:200% 0}to{background-position:-100% 0}}
+
+/* ===== SUCCESS BURST ===== */
+.success-toast{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:9999;pointer-events:none;
+  padding:20px 34px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(52,211,153,0.95),rgba(56,189,248,0.95));
+  color:#04152e;font-weight:900;font-size:20px;letter-spacing:0.06em;
+  box-shadow:0 20px 60px rgba(52,211,153,0.55),0 0 40px rgba(56,189,248,0.4);
+  display:flex;align-items:center;gap:10px;
+  animation:toastPop 0.5s cubic-bezier(.2,1.6,.4,1), toastFade 2.4s ease 0.8s forwards;
+}
+@keyframes toastPop{
+  from{transform:translate(-50%,-50%) scale(0.3) rotate(-10deg);opacity:0}
+}
+@keyframes toastFade{
+  to{opacity:0;transform:translate(-50%,-50%) scale(1.08)}
+}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none !important;transition:none !important}
@@ -276,20 +412,12 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
           <input id="pdfFile" type="file" accept="application/pdf" />
         </div>
         <div>
-          <label for="logoFile">Saved Watermark Logo (PNG/JPG)</label>
-          <input id="logoFile" type="file" accept="image/png,image/jpeg" />
-        </div>
-        <div>
-          <label for="wmText">Saved Text Watermark</label>
-          <input id="wmText" type="text" value="@SHIVANAND ARYAN" />
-        </div>
-        <div>
           <label for="wmRemoveMode">Old Watermark Removal Strength</label>
           <select id="wmRemoveMode">
             <option value="light">Light (Keep faint text safe)</option>
-            <option value="medium" selected>Medium (Remove gray/stamp watermarks)</option>
+            <option value="medium">Medium (Remove gray/stamp watermarks)</option>
             <option value="strong">Strong (Aggressive clean — best for heavy watermarks)</option>
-            <option value="ultra">Ultra (Strip color/banner watermarks — 100% clean)</option>
+            <option value="ultra" selected>Ultra (Strip color/banner — 100% clean)</option>
           </select>
         </div>
         <div>
@@ -297,8 +425,8 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
           <input id="cropPad" type="number" min="0" max="80" value="16" />
         </div>
         <div>
-          <label for="wmOpacity">Your Watermark Opacity (0.05 - 0.85)</label>
-          <input id="wmOpacity" type="number" step="0.05" min="0.05" max="0.85" value="0.28" />
+          <label for="wmOpacity">Your Watermark Opacity (0.15 - 0.85)</label>
+          <input id="wmOpacity" type="number" step="0.05" min="0.15" max="0.85" value="0.35" />
         </div>
         <div>
           <label for="startPage">Start Page</label>
@@ -308,10 +436,48 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
           <label for="endPage">End Page (0 = All pages)</label>
           <input id="endPage" type="number" min="0" value="10" />
         </div>
+        <div style="grid-column:1/-1;">
+          <label>Watermark (Locked — Only Your Name)</label>
+          <div class="wm-locked">
+            <span class="lock-ic">🔒</span>
+            <span>@SHIVANAND ARYAN</span>
+          </div>
+        </div>
+        <div style="grid-column:1/-1;" id="logoSection">
+          <label>Logo (Upload Once → Permanently Locked)</label>
+
+          <!-- ===== UPLOAD UI (shown only first time) ===== -->
+          <div id="logoUploadArea" class="logo-upload">
+            <div class="banner">
+              <span class="ic">📤</span>
+              <span>Upload Your Logo (One-Time Setup)</span>
+            </div>
+            <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp" />
+            <button type="button" id="logoUploadBtn" onclick="uploadLogoAndLock()">
+              🔒 Upload &amp; Lock Forever
+            </button>
+            <div class="msg" id="logoMsg"></div>
+            <div class="hint">
+              Ye logo sirf ek baar upload karna hai — uske baad ye browser me<br/>
+              hamesha ke liye save &amp; lock ho jayega. Kisi bhi Google ID se<br/>
+              login karo, wahi logo automatically load hoga.
+            </div>
+          </div>
+
+          <!-- ===== LOCKED UI (shown after upload) ===== -->
+          <div id="logoLockedArea" class="logo-locked" style="display:none;" title="Logo is permanently locked">
+            <img id="lockedLogoPreview" alt="Saved Logo" />
+            <div class="logo-meta">
+              <span class="ttl">🔒 Permanently Locked Logo</span>
+              <span class="sub">Saved on this browser — hamesha rahega<br/>Har Google ID se automatic load hoga</span>
+            </div>
+            <span class="lock-ic">🔒</span>
+          </div>
+        </div>
       </div>
 
       <div class="row" style="margin-top:16px;">
-        <button type="button" id="previewBtn" onclick="previewPage1()">1. Preview Page (With Watermark)</button>
+        <button type="button" id="previewBtn" onclick="previewPage1()" disabled>1. Preview Page (With Watermark)</button>
         <button type="button" id="downloadBtn" onclick="processPdf()" disabled>2. Download PDF</button>
         <button type="button" class="btn-ghost" id="editPresetBtn" onclick="togglePresetEdit(true)" style="display:none;">Edit Preset</button>
         <button type="button" class="btn-ghost" id="savePresetBtn" onclick="savePresetLock()">Save &amp; Lock Preset</button>
@@ -354,8 +520,11 @@ const FIREBASE_CONFIG = {
   appId: "1:291513529654:web:1cebfc0ee09026f322ef97"
 };
 
-const PRESET_KEY = "pdfVaultPresetV3";
-const LOCKABLE_IDS = ["wmText","logoFile","wmRemoveMode","cropPad","wmOpacity"];
+/* ===== FIXED CONSTANTS ===== */
+const FIXED_WATERMARK = "@SHIVANAND ARYAN";
+const PRESET_KEY = "pdfVaultPresetV5";
+const LOGO_KEY = "pdfVaultGlobalLogo_LOCKED_V1"; // Global, NOT per-user
+const LOCKABLE_IDS = ["wmRemoveMode","cropPad","wmOpacity"];
 
 const app = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(app);
@@ -365,17 +534,175 @@ provider.setCustomParameters({ prompt: "select_account" });
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-let savedLogoDataUrl = "";
-let savedLogoType = "image/png";
 let pdfSnapshotBytes = null;
 let pdfSnapshotName = "document.pdf";
 let previewDone = false;
+let savedLogoDataUrl = ""; // loaded from localStorage
+let __logoImgCache = null;
+
+/* ============================================================
+   LOGO STORAGE — Upload ONCE → Permanently LOCKED
+   ============================================================ */
+function loadGlobalLogo(){
+  try {
+    const raw = localStorage.getItem(LOGO_KEY);
+    if (raw && raw.startsWith("data:image")){
+      savedLogoDataUrl = raw;
+      return true;
+    }
+  } catch (e){}
+  savedLogoDataUrl = "";
+  return false;
+}
+
+function saveGlobalLogo(dataUrl){
+  try {
+    localStorage.setItem(LOGO_KEY, dataUrl);
+    savedLogoDataUrl = dataUrl;
+    return true;
+  } catch (e){
+    return false; // storage full
+  }
+}
+
+function clearGlobalLogo(){
+  try { localStorage.removeItem(LOGO_KEY); } catch (e){}
+  savedLogoDataUrl = "";
+  __logoImgCache = null;
+}
+
+/* ===== COMPRESS IMAGE (resize to max 512px) ===== */
+function compressImageFile(file, maxSize = 512){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL("image/png"));
+        } catch (e){ reject(new Error("Could not process image")); }
+      };
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.src = String(reader.result || "");
+    };
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ===== RENDER LOGO UI STATE ===== */
+function renderLogoState(){
+  const up = document.getElementById("logoUploadArea");
+  const lk = document.getElementById("logoLockedArea");
+  const img = document.getElementById("lockedLogoPreview");
+  if (!up || !lk) return;
+
+  if (savedLogoDataUrl){
+    up.style.display = "none";
+    lk.style.display = "flex";
+    img.src = savedLogoDataUrl;
+  } else {
+    up.style.display = "block";
+    lk.style.display = "none";
+    img.removeAttribute("src");
+  }
+  updateActionButtons();
+}
+
+function updateActionButtons(){
+  const hasLogo = !!savedLogoDataUrl;
+  const previewBtn = document.getElementById("previewBtn");
+  const downloadBtn = document.getElementById("downloadBtn");
+  if (previewBtn) previewBtn.disabled = !hasLogo;
+  if (downloadBtn) downloadBtn.disabled = !(hasLogo && previewDone);
+}
+
+/* ===== UPLOAD LOGO + LOCK FOREVER ===== */
+window.uploadLogoAndLock = async () => {
+  const file = document.getElementById("logoFile").files?.[0];
+  if (!file){
+    setMsg("logoMsg", "Pehle logo image select karein (PNG/JPG).", true);
+    return;
+  }
+  const btn = document.getElementById("logoUploadBtn");
+  if (btn) btn.disabled = true;
+  try {
+    setMsg("logoMsg", "Compressing & saving logo...");
+    const dataUrl = await compressImageFile(file, 512);
+    // Size check: localStorage typically 5-10MB total
+    const sizeKB = Math.round((dataUrl.length / 1024));
+    if (sizeKB > 3500){
+      throw new Error("Logo too large (" + sizeKB + " KB). Try a smaller image.");
+    }
+    const ok = saveGlobalLogo(dataUrl);
+    if (!ok){
+      throw new Error("Browser storage full. Try a smaller image.");
+    }
+    __logoImgCache = null; // reset cache
+    setMsg("logoMsg", "✅ Logo saved & permanently locked! (" + sizeKB + " KB)");
+    renderLogoState();
+  } catch (e){
+    setMsg("logoMsg", "Error: " + (e?.message || e), true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+/* ===== HIDDEN RESET (5 quick clicks on locked logo) ===== */
+(function initLogoReset(){
+  const lk = document.getElementById("logoLockedArea");
+  if (!lk) return;
+  let clicks = 0, timer = null;
+  lk.addEventListener("click", () => {
+    clicks++;
+    clearTimeout(timer);
+    timer = setTimeout(() => { clicks = 0; }, 700);
+    if (clicks >= 5){
+      clicks = 0;
+      if (confirm("🔓 RESET LOGO?\n\nYe browser se saved logo delete ho jayega. Phir aap naya logo upload kar sakte hain. Ye action permanent hai.")){
+        clearGlobalLogo();
+        location.reload();
+      }
+    }
+  });
+})();
+
+/* ===== GET LOGO DOM IMAGE (cached) ===== */
+function loadImageFromUrl(src){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+async function getLogoImage(){
+  if (!savedLogoDataUrl) return null;
+  if (__logoImgCache) return __logoImgCache;
+  try {
+    __logoImgCache = await loadImageFromUrl(savedLogoDataUrl);
+    return __logoImgCache;
+  } catch (e){
+    console.warn("Logo load failed:", e);
+    return null;
+  }
+}
 
 /* ===== BACKGROUND ANIMATIONS ===== */
 (function initBg(){
   const bg = document.getElementById("pdfBg");
   if (!bg) return;
-  for (let i = 0; i < 10; i++){
+  for (let i = 0; i < 12; i++){
     const p = document.createElement("span");
     p.className = "pdf-float";
     p.style.left = (5 + Math.random() * 92) + "%";
@@ -419,13 +746,14 @@ let previewDone = false;
 
 function setMsg(id, text, isErr = false){
   const el = document.getElementById(id);
+  if (!el) return;
   el.textContent = text;
   el.className = `msg ${isErr ? "err" : "ok"}`;
 }
 
 function setPreviewState(ready){
   previewDone = ready;
-  document.getElementById("downloadBtn").disabled = !ready;
+  updateActionButtons();
   const sh = document.getElementById("previewShimmer");
   if (sh) sh.style.display = ready ? "block" : "none";
 }
@@ -435,8 +763,13 @@ function openStudioForUser(u){
   document.getElementById("studioCard").style.display = "block";
   document.getElementById("userChip").textContent = `${u.displayName || "Student"} • ${u.email || ""}`;
   loadSavedPreset();
+  renderLogoState();
   setPreviewState(false);
-  setMsg("studioMsg", `Signed in as ${u.email || "Student"}. Pehle 1. Preview Page dabayein.`);
+  if (!savedLogoDataUrl){
+    setMsg("studioMsg", "⚠ Pehle apna LOGO upload karein (sirf ek baar) — phir PDF process kar sakte hain.");
+  } else {
+    setMsg("studioMsg", `Signed in as ${u.email || "Student"}. Logo loaded ✓ — Preview dabayein.`);
+  }
 }
 
 window.googleLogin = async () => {
@@ -503,55 +836,25 @@ function setPresetLocked(locked){
   document.getElementById("savePresetBtn").style.display = locked ? "none" : "inline-block";
 }
 
-function fileToDataUrl(file){
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result || ""));
-    r.onerror = reject;
-    r.readAsDataURL(file);
-  });
-}
-
-function loadImageFromUrl(src){
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
-}
-
 window.togglePresetEdit = (unlock) => {
   if (unlock){
     setPresetLocked(false);
-    setMsg("studioMsg", "Preset unlocked. Edit watermark/logo and click Save & Lock Preset.");
+    setMsg("studioMsg", "Preset unlocked. Edit settings and click Save & Lock Preset. (Watermark & Logo hamesha locked rahenge)");
   }
 };
 
 window.savePresetLock = async () => {
-  const logoFile = document.getElementById("logoFile").files?.[0];
-  if (logoFile){
-    try {
-      savedLogoDataUrl = await fileToDataUrl(logoFile);
-      savedLogoType = logoFile.type || "image/png";
-    } catch {
-      setMsg("studioMsg", "Logo file could not be read; keeping previous logo.", true);
-    }
-  }
   const preset = {
-    wmText: (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim(),
-    wmRemoveMode: document.getElementById("wmRemoveMode").value || "medium",
+    wmRemoveMode: document.getElementById("wmRemoveMode").value || "ultra",
     cropPad: Math.max(0, Number(document.getElementById("cropPad").value) || 0),
-    wmOpacity: Math.min(0.85, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.28)),
-    logoDataUrl: savedLogoDataUrl,
-    logoType: savedLogoType
+    wmOpacity: Math.min(0.85, Math.max(0.15, Number(document.getElementById("wmOpacity").value) || 0.35))
   };
   try {
     localStorage.setItem(PRESET_KEY, JSON.stringify(preset));
     setPresetLocked(true);
-    setMsg("studioMsg", "Watermark & logo saved and locked.");
+    setMsg("studioMsg", "Preset saved & locked. Watermark + Logo hamesha fixed rahenge.");
   } catch {
-    setMsg("studioMsg", "Logo file is too large for browser storage.", true);
+    setMsg("studioMsg", "Could not save preset.", true);
   }
 };
 
@@ -560,12 +863,9 @@ function loadSavedPreset(){
     const raw = localStorage.getItem(PRESET_KEY);
     if (!raw) return setPresetLocked(false);
     const p = JSON.parse(raw);
-    if (p.wmText) document.getElementById("wmText").value = p.wmText;
     if (p.wmRemoveMode) document.getElementById("wmRemoveMode").value = p.wmRemoveMode;
     if (p.cropPad !== undefined) document.getElementById("cropPad").value = p.cropPad;
     if (p.wmOpacity !== undefined) document.getElementById("wmOpacity").value = p.wmOpacity;
-    savedLogoDataUrl = p.logoDataUrl || "";
-    savedLogoType = p.logoType || "image/png";
     setPresetLocked(true);
   } catch {
     setPresetLocked(false);
@@ -573,10 +873,10 @@ function loadSavedPreset(){
 }
 
 /* ============================================================
-   ENHANCED WATERMARK REMOVAL PIPELINE
+   100% WATERMARK REMOVAL PIPELINE
    ============================================================ */
 
-/* ----- Layer 1: remove annotations + OCGs via pdf-lib ----- */
+/* ----- Layer 1: Strip annotations + OCGs ----- */
 async function stripPdfWatermarkLayers(bytes){
   try {
     const pdfDoc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
@@ -602,7 +902,7 @@ async function stripPdfWatermarkLayers(bytes){
   }
 }
 
-/* ----- Layer 2: detect text watermarks (diagonal/repeated/pattern) ----- */
+/* ----- Layer 2: Detect text watermarks ----- */
 async function detectTextWatermarkBoxes(pdfPage, viewport){
   try {
     const textContent = await pdfPage.getTextContent();
@@ -620,8 +920,18 @@ async function detectTextWatermarkBoxes(pdfPage, viewport){
       /sample/i, /draft/i, /confidential/i, /watermark/i,
       /copy/i, /preview/i, /test/i, /demo/i, /trial/i,
       /all\s*rights\s*reserved/i, /prohibited/i,
-      /©/, /®/, /™/, /^@/, /made\s*with/i, /www\./i,
-      /shivanand/i, /aryan/i
+      /©/, /®/, /™/,
+      /made\s*with/i, /created\s*by/i, /creator/i, /powered\s*by/i,
+      /generated\s*by/i, /produced\s*by/i, /edit\s*by/i,
+      /www\./i, /https?:\/\//i, /\.com\b/i, /\.in\b/i, /\.org\b/i, /\.net\b/i,
+      /copyright/i, /property\s*of/i, /belongs\s*to/i,
+      /licensed/i, /trial\s*version/i, /premium/i, /free\s*version/i,
+      /unregistered/i, /invalid/i, /not\s*for\s*sale/i,
+      /personal\s*use/i, /educational\s*use/i,
+      /pdf\s*pro/i, /pdf\s*master/i, /stamp/i,
+      /shivanand/i, /aryan/i,
+      /@\w+/,
+      /^www\./
     ];
 
     const vpTransform = viewport.transform;
@@ -654,13 +964,13 @@ async function detectTextWatermarkBoxes(pdfPage, viewport){
         ];
         const cornersVP = cornersPDF.map(([px, py]) => {
           const p = pdfjsLib.Util.applyTransform([px, py], vpTransform);
-          return [p[0], pageHeight - p[1]]; // flip Y
+          return [p[0], pageHeight - p[1]];
         });
         const xs = cornersVP.map((p) => p[0]);
         const ys = cornersVP.map((p) => p[1]);
         const minX = Math.min(...xs), maxX = Math.max(...xs);
         const minY = Math.min(...ys), maxY = Math.max(...ys);
-        const pad = isDiagonal ? 34 : 8;
+        const pad = isDiagonal ? 40 : 10;
         boxes.push({
           x: minX - pad,
           y: minY - pad,
@@ -680,14 +990,13 @@ async function detectTextWatermarkBoxes(pdfPage, viewport){
   }
 }
 
-/* ----- Layer 3: enhanced pixel cleaning ----- */
+/* ----- Layer 3: Enhanced pixel cleaning ----- */
 function cleanAndAutoCropCanvas(canvas, mode, pad){
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const { width, height } = canvas;
   const img = ctx.getImageData(0, 0, width, height);
   const d = img.data;
 
-  // color histogram (to find likely watermark colors)
   const hist = {};
   const step = 4 * 6;
   for (let i = 0; i < d.length; i += step){
@@ -701,14 +1010,14 @@ function cleanAndAutoCropCanvas(canvas, mode, pad){
   }
   const wmColors = Object.entries(hist)
     .sort((a,b) => b[1] - a[1])
-    .slice(0, 6)
+    .slice(0, 8)
     .map(([k, _]) => k.split(",").map(Number));
 
   const cfg = {
     light:  { lumaHigh: 242, lumaLow: 175, chromaMax: 25 },
     medium: { lumaHigh: 228, lumaLow: 145, chromaMax: 45 },
     strong: { lumaHigh: 205, lumaLow: 115, chromaMax: 75 },
-    ultra:  { lumaHigh: 185, lumaLow: 95,  chromaMax: 110 }
+    ultra:  { lumaHigh: 175, lumaLow: 85,  chromaMax: 120 }
   }[mode] || { lumaHigh: 228, lumaLow: 145, chromaMax: 45 };
 
   let minX = width, minY = height, maxX = 0, maxY = 0;
@@ -716,7 +1025,7 @@ function cleanAndAutoCropCanvas(canvas, mode, pad){
 
   const nearWmColor = (r,g,b) => {
     for (const [wr,wg,wb] of wmColors){
-      if (Math.abs(r-wr) < 40 && Math.abs(g-wg) < 40 && Math.abs(b-wb) < 40) return true;
+      if (Math.abs(r-wr) < 45 && Math.abs(g-wg) < 45 && Math.abs(b-wb) < 45) return true;
     }
     return false;
   };
@@ -732,7 +1041,6 @@ function cleanAndAutoCropCanvas(canvas, mode, pad){
       let isWatermark = false;
 
       if (mode === "ultra"){
-        // Ultra: whiten everything not clearly text/background
         if (luma > cfg.lumaHigh || chroma > cfg.chromaMax || nearWmColor(r,g,b)){
           isWatermark = true;
         } else if (luma < cfg.lumaLow){
@@ -780,22 +1088,13 @@ function cleanAndAutoCropCanvas(canvas, mode, pad){
   return cropped;
 }
 
-async function getLogoDomImage(){
-  const logoFile = document.getElementById("logoFile").files?.[0];
-  if (logoFile){
-    const url = await fileToDataUrl(logoFile);
-    return await loadImageFromUrl(url);
-  }
-  if (savedLogoDataUrl){
-    return await loadImageFromUrl(savedLogoDataUrl);
-  }
-  return null;
-}
-
-function applyBrandingOnCanvas(canvas, wmText, opacity, logoImg){
+/* ----- Apply @SHIVANAND ARYAN watermark + saved logo ----- */
+function applyBrandingOnCanvas(canvas, opacity, logoImg){
   const ctx = canvas.getContext("2d");
   const w = canvas.width, h = canvas.height;
+  const wmText = FIXED_WATERMARK;
 
+  /* 1) Main diagonal text watermark */
   ctx.save();
   ctx.globalAlpha = opacity;
   ctx.fillStyle = "#1e3a8a";
@@ -805,15 +1104,46 @@ function applyBrandingOnCanvas(canvas, wmText, opacity, logoImg){
   ctx.fillText(wmText, 0, 0);
   ctx.restore();
 
+  /* 2) Logo at top-right corner */
   if (logoImg){
-    const lw = Math.min(110, w * 0.18);
-    const lh = (logoImg.height / logoImg.width) * lw;
+    const logoSize = Math.max(70, Math.min(150, w * 0.14));
+    const pad = 18;
+    const lx = w - logoSize - pad;
+    const ly = pad;
+
     ctx.save();
-    ctx.globalAlpha = Math.min(0.92, opacity + 0.3);
-    ctx.drawImage(logoImg, w - lw - 18, 18, lw, lh);
+    ctx.globalAlpha = Math.min(0.9, opacity + 0.4);
+    ctx.shadowColor = "rgba(56,189,248,0.65)";
+    ctx.shadowBlur = 16;
+
+    // rounded square clip
+    const r = logoSize * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(lx + r, ly);
+    ctx.lineTo(lx + logoSize - r, ly);
+    ctx.quadraticCurveTo(lx + logoSize, ly, lx + logoSize, ly + r);
+    ctx.lineTo(lx + logoSize, ly + logoSize - r);
+    ctx.quadraticCurveTo(lx + logoSize, ly + logoSize, lx + logoSize - r, ly + logoSize);
+    ctx.lineTo(lx + r, ly + logoSize);
+    ctx.quadraticCurveTo(lx, ly + logoSize, lx, ly + logoSize - r);
+    ctx.lineTo(lx, ly + r);
+    ctx.quadraticCurveTo(lx, ly, lx + r, ly);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
+    ctx.restore();
+
+    /* 3) Small text under logo */
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.9, opacity + 0.35);
+    ctx.fillStyle = "#1e3a8a";
+    ctx.font = "700 10px Inter, Arial, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(wmText, w - 18, ly + logoSize + 14);
     ctx.restore();
   }
 
+  /* 4) Footer badge */
   ctx.save();
   ctx.fillStyle = "#ea580c";
   ctx.font = "800 13px Inter, Arial, sans-serif";
@@ -838,12 +1168,16 @@ async function processPageForPreview(pdfPage, viewport, opts){
   }
 
   const cleaned = cleanAndAutoCropCanvas(temp, opts.mode, opts.pad);
-  applyBrandingOnCanvas(cleaned, opts.wmText, opts.opacity, opts.logoImg);
+  applyBrandingOnCanvas(cleaned, opts.opacity, opts.logoImg);
   return cleaned;
 }
 
 /* ----- Preview Page ----- */
 window.previewPage1 = async () => {
+  if (!savedLogoDataUrl){
+    setMsg("studioMsg", "⚠ Pehle LOGO upload karein (one-time setup). Phir Preview kar sakte hain.", true);
+    return;
+  }
   try {
     setMsg("studioMsg", "Rendering preview...");
     const bytes = await ensurePdfBytes();
@@ -852,14 +1186,12 @@ window.previewPage1 = async () => {
     const page = await pdf.getPage(start);
     const viewport = page.getViewport({ scale: 1.25 });
 
-    let logoImg = null;
-    try { logoImg = await getLogoDomImage(); } catch {}
+    const logoImg = await getLogoImage();
 
     const opts = {
-      mode: document.getElementById("wmRemoveMode").value || "medium",
+      mode: document.getElementById("wmRemoveMode").value || "ultra",
       pad: Math.max(0, Number(document.getElementById("cropPad").value) || 16),
-      wmText: (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim(),
-      opacity: Math.min(0.85, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.28)),
+      opacity: Math.min(0.85, Math.max(0.15, Number(document.getElementById("wmOpacity").value) || 0.35)),
       logoImg
     };
 
@@ -878,7 +1210,6 @@ window.previewPage1 = async () => {
   }
 };
 
-/* ----- Progress UI ----- */
 function setProgress(pct, text){
   const box = document.getElementById("pdfProgress");
   const fill = document.getElementById("pdfProgressFill");
@@ -889,8 +1220,39 @@ function setProgress(pct, text){
   if (label) label.textContent = text || (pct + "%");
 }
 
+/* ----- Success burst ----- */
+function showSuccessBurst(){
+  const colors = ["#38bdf8","#818cf8","#f97316","#34d399","#f472b6"];
+  for (let i = 0; i < 55; i++){
+    const p = document.createElement("div");
+    p.style.cssText = `
+      position:fixed;pointer-events:none;z-index:9998;
+      width:9px;height:14px;border-radius:2px;
+      background:${colors[i % colors.length]};
+      left:50%;top:50%;
+    `;
+    document.body.appendChild(p);
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 120 + Math.random() * 320;
+    p.animate([
+      { transform: "translate(-50%,-50%) rotate(0deg) scale(1)", opacity: 1 },
+      { transform: `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist - 180}px) rotate(${Math.random()*900-450}deg) scale(0.3)`, opacity: 0 }
+    ], { duration: 1100 + Math.random() * 600, easing: "cubic-bezier(.15,.8,.3,1)" })
+    .onfinish = () => p.remove();
+  }
+  const toast = document.createElement("div");
+  toast.className = "success-toast";
+  toast.innerHTML = '<span>✅</span><span>PDF Ready!</span>';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3400);
+}
+
 /* ----- Full PDF Processing ----- */
 window.processPdf = async () => {
+  if (!savedLogoDataUrl){
+    setMsg("studioMsg", "⚠ Logo upload karein pehle.", true);
+    return;
+  }
   if (!previewDone){ setMsg("studioMsg", "Pehle 1. Preview Page dabayein.", true); return; }
   const btn = document.getElementById("downloadBtn");
   btn.disabled = true;
@@ -909,14 +1271,12 @@ window.processPdf = async () => {
     let end = Number(document.getElementById("endPage").value) || 0;
     if (end <= 0 || end > total) end = total;
 
-    let logoImg = null;
-    try { logoImg = await getLogoDomImage(); } catch {}
+    const logoImg = await getLogoImage();
 
     const opts = {
-      mode: document.getElementById("wmRemoveMode").value || "medium",
+      mode: document.getElementById("wmRemoveMode").value || "ultra",
       pad: Math.max(0, Number(document.getElementById("cropPad").value) || 16),
-      wmText: (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim(),
-      opacity: Math.min(0.85, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.28)),
+      opacity: Math.min(0.85, Math.max(0.15, Number(document.getElementById("wmOpacity").value) || 0.35)),
       logoImg
     };
 
@@ -965,7 +1325,9 @@ window.processPdf = async () => {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
 
     setProgress(100, "100% • Done");
-    setMsg("studioMsg", "✅ PDF ready! Download started.");
+    setMsg("studioMsg", "✅ PDF ready! Watermark: @SHIVANAND ARYAN + locked logo");
+    showSuccessBurst();
+
     setTimeout(() => {
       const box = document.getElementById("pdfProgress");
       if (box) box.classList.remove("show");
@@ -978,6 +1340,10 @@ window.processPdf = async () => {
     btn.disabled = false;
   }
 };
+
+/* ===== INIT ON PAGE LOAD ===== */
+loadGlobalLogo();
+renderLogoState();
 </script>
 </body>
 </html>
