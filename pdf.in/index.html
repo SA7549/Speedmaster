@@ -156,22 +156,31 @@ button:disabled{opacity:0.5;cursor:not-allowed}
 .ok{color:var(--ok)}
 .err{color:var(--err)}
 
-/* ===== LOCKED WATERMARK DISPLAY ===== */
+/* ===== LOCKED WATERMARK DISPLAY (RGB) ===== */
 .wm-locked{
   padding:13px 16px;
   border-radius:12px;
-  background:linear-gradient(135deg,rgba(56,189,248,0.20),rgba(129,140,248,0.20));
+  background:linear-gradient(90deg,
+    rgba(255,0,64,0.20),
+    rgba(255,136,0,0.20),
+    rgba(255,238,0,0.20),
+    rgba(0,238,68,0.20),
+    rgba(0,221,255,0.20),
+    rgba(68,85,255,0.20),
+    rgba(204,0,255,0.20));
+  background-size:300% 100%;
   border:1.5px solid var(--accent);
   font-weight:900;letter-spacing:0.12em;
-  color:var(--accent);text-align:center;font-size:15px;
+  color:#fff;text-align:center;font-size:15px;
+  text-shadow:0 0 8px rgba(255,255,255,0.7), 0 0 16px rgba(56,189,248,0.9);
   box-shadow:0 0 22px rgba(56,189,248,0.35),inset 0 0 12px rgba(56,189,248,0.12);
   display:flex;align-items:center;justify-content:center;gap:8px;
-  animation:wmLockGlow 2.4s ease-in-out infinite;
+  animation:wmLockGlow 2.4s ease-in-out infinite, rgbShiftBg 4s linear infinite;
   position:relative;overflow:hidden;
 }
 .wm-locked::before{
   content:"";position:absolute;inset:0;
-  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,0.18) 45%,transparent 60%);
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,0.22) 45%,transparent 60%);
   background-size:250% 100%;
   animation:wmLockSweep 3.2s linear infinite;
   pointer-events:none;
@@ -181,6 +190,7 @@ button:disabled{opacity:0.5;cursor:not-allowed}
   50%{box-shadow:0 0 34px rgba(56,189,248,0.65),inset 0 0 16px rgba(56,189,248,0.24)}
 }
 @keyframes wmLockSweep{from{background-position:200% 0}to{background-position:-100% 0}}
+@keyframes rgbShiftBg{from{background-position:0% 50%}to{background-position:300% 50%}}
 .wm-locked .lock-ic{font-size:18px;animation:lockJiggle 2.2s ease-in-out infinite}
 @keyframes lockJiggle{
   0%,88%,100%{transform:rotate(0deg)}
@@ -191,13 +201,10 @@ button:disabled{opacity:0.5;cursor:not-allowed}
 
 /* ===== LOGO UPLOAD UI (first-time only) ===== */
 .logo-upload{
-  padding:16px;
-  border-radius:14px;
+  padding:16px;border-radius:14px;
   background:linear-gradient(135deg,rgba(249,115,22,0.14),rgba(129,140,248,0.14));
   border:1.5px dashed rgba(249,115,22,0.7);
-  text-align:center;
-  position:relative;
-  overflow:hidden;
+  text-align:center;position:relative;overflow:hidden;
 }
 .logo-upload::before{
   content:"";position:absolute;inset:0;
@@ -212,33 +219,24 @@ button:disabled{opacity:0.5;cursor:not-allowed}
   display:flex;align-items:center;justify-content:center;gap:8px;
 }
 .logo-upload .banner .ic{font-size:18px;animation:lockJiggle 2.4s ease-in-out infinite}
-.logo-upload .hint{
-  font-size:11px;color:var(--muted);margin-top:8px;
-  line-height:1.4;
-}
-.logo-upload input[type="file"]{
-  background:rgba(15,27,51,0.9);
-  margin-bottom:10px;
-}
+.logo-upload .hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4}
+.logo-upload input[type="file"]{background:rgba(15,27,51,0.9);margin-bottom:10px}
 .logo-upload button{
   width:100%;max-width:340px;margin:0 auto;
   background:linear-gradient(135deg,#f97316,#f43f5e);
-  color:#fff;
-  padding:12px 20px;
+  color:#fff;padding:12px 20px;
 }
 
 /* ===== LOCKED LOGO DISPLAY ===== */
 .logo-locked{
-  padding:14px 18px;
-  border-radius:14px;
+  padding:14px 18px;border-radius:14px;
   background:linear-gradient(135deg,rgba(129,140,248,0.20),rgba(56,189,248,0.16));
   border:1.5px solid rgba(129,140,248,0.8);
   display:flex;align-items:center;justify-content:flex-start;gap:16px;
   box-shadow:0 0 26px rgba(129,140,248,0.35),inset 0 0 14px rgba(129,140,248,0.12);
   animation:logoLockGlow 2.8s ease-in-out infinite;
   position:relative;overflow:hidden;
-  cursor:pointer;
-  user-select:none;
+  cursor:pointer;user-select:none;
 }
 .logo-locked::before{
   content:"";position:absolute;inset:0;
@@ -252,9 +250,7 @@ button:disabled{opacity:0.5;cursor:not-allowed}
   50%{box-shadow:0 0 38px rgba(129,140,248,0.6),inset 0 0 18px rgba(129,140,248,0.22)}
 }
 .logo-locked img{
-  width:64px;height:64px;
-  border-radius:12px;
-  object-fit:cover;
+  width:64px;height:64px;border-radius:12px;object-fit:cover;
   box-shadow:0 4px 16px rgba(0,0,0,0.55),0 0 22px rgba(56,189,248,0.45);
   animation:logoBob 3.4s ease-in-out infinite;
   pointer-events:none;
@@ -264,22 +260,18 @@ button:disabled{opacity:0.5;cursor:not-allowed}
   50%{transform:translateY(-4px) rotate(2deg)}
 }
 .logo-locked .logo-meta{
-  display:flex;flex-direction:column;
-  text-align:left;gap:5px;flex:1;position:relative;z-index:1;
+  display:flex;flex-direction:column;text-align:left;gap:5px;flex:1;position:relative;z-index:1;
 }
 .logo-locked .logo-meta .ttl{
   font-weight:900;font-size:15px;color:#e0e7ff;
-  letter-spacing:0.06em;
-  display:flex;align-items:center;gap:6px;
+  letter-spacing:0.06em;display:flex;align-items:center;gap:6px;
 }
 .logo-locked .logo-meta .sub{
   font-size:11.5px;color:var(--muted);font-weight:700;
   letter-spacing:0.04em;line-height:1.45;
 }
 .logo-locked .lock-ic{
-  font-size:22px;
-  animation:lockJiggle 2.4s ease-in-out infinite;
-  position:relative;z-index:1;
+  font-size:22px;animation:lockJiggle 2.4s ease-in-out infinite;position:relative;z-index:1;
 }
 
 .preview-box{
@@ -302,6 +294,16 @@ button:disabled{opacity:0.5;cursor:not-allowed}
 }
 canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 auto}
 
+/* RGB border glow on preview canvas (subtle animation) */
+.preview-box.rgb-active canvas{
+  animation:rgbBorderPulse 2.4s ease-in-out infinite;
+}
+@keyframes rgbBorderPulse{
+  0%,100%{box-shadow:0 0 0 1px rgba(255,0,64,0.4),0 0 18px rgba(255,0,64,0.3)}
+  33%{box-shadow:0 0 0 1px rgba(0,221,255,0.4),0 0 22px rgba(0,221,255,0.4)}
+  66%{box-shadow:0 0 0 1px rgba(0,238,68,0.4),0 0 22px rgba(0,238,68,0.4)}
+}
+
 .pdf-progress{
   margin-top:14px;padding:12px 14px;border-radius:12px;
   background:rgba(22,38,71,0.6);border:1px solid var(--border);
@@ -312,17 +314,15 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
   display:flex;justify-content:space-between;align-items:center;
   font-size:13px;font-weight:800;color:var(--accent);margin-bottom:8px;
 }
-.pdf-progress .track{
-  height:8px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;
-}
+.pdf-progress .track{height:8px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;}
 .pdf-progress .fill{
   height:100%;width:0%;border-radius:99px;
-  background:linear-gradient(90deg,#38bdf8,#818cf8,#f97316,#38bdf8);
-  background-size:220% auto;
+  background:linear-gradient(90deg,#ff0040,#ff8800,#ffee00,#00ee00,#00ddff,#0066ff,#cc00ff,#ff0040);
+  background-size:300% auto;
   animation:flowBar 2.4s linear infinite;
   transition:width 0.4s ease;
 }
-@keyframes flowBar{to{background-position:220% center}}
+@keyframes flowBar{to{background-position:300% center}}
 .pdf-progress .doc-ic{
   display:inline-block;font-size:18px;margin-right:6px;
   animation:docWiggle 1.2s ease-in-out infinite;
@@ -337,10 +337,16 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
   padding:10px 24px;border-radius:999px;
   background:rgba(15,27,51,0.92);
   border:1.5px solid rgba(249,115,22,0.85);
-  font-size:12px;font-weight:900;letter-spacing:0.1em;color:#f97316;
-  animation:pillGlow 3s ease-in-out infinite;
+  font-size:12px;font-weight:900;letter-spacing:0.1em;
+  color:#f97316;
+  background-image:linear-gradient(90deg,#ff0040,#ff8800,#ffee00,#00ee00,#00ddff,#0066ff,#cc00ff);
+  background-size:300% auto;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:pillGlow 3s ease-in-out infinite, rgbShiftBg 5s linear infinite;
 }
-.creator-pill span{color:var(--accent)}
+.creator-pill span{-webkit-text-fill-color:#38bdf8}
 @keyframes pillGlow{
   0%,100%{box-shadow:0 0 18px rgba(249,115,22,0.25)}
   50%{box-shadow:0 0 30px rgba(249,115,22,0.55)}
@@ -348,7 +354,7 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
 
 .wm-shimmer{
   position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:linear-gradient(115deg,transparent 30%,rgba(56,189,248,0.08) 45%,rgba(129,140,248,0.12) 50%,rgba(56,189,248,0.08) 55%,transparent 70%);
+  background:linear-gradient(115deg,transparent 30%,rgba(255,0,128,0.10) 45%,rgba(0,221,255,0.14) 50%,rgba(0,238,68,0.10) 55%,transparent 70%);
   background-size:300% 100%;
   animation:wmSweep 4.5s linear infinite;
   border-radius:10px;
@@ -381,7 +387,6 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
 </head>
 <body>
 
-<!-- ===== PDF-THEMED BACKGROUND ===== -->
 <div class="pdf-bg" id="pdfBg" aria-hidden="true">
   <div class="scan-beam"></div>
   <div class="scan-beam beam-2"></div>
@@ -400,7 +405,7 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
     <div class="card">
       <div class="row" style="justify-content:space-between;">
         <div>
-          <div class="chip" id="userChip">PDF CROP &bull; WATERMARK &bull; BRANDING</div>
+          <div class="chip" id="userChip">PDF CROP &bull; RGB WATERMARK &bull; BRANDING</div>
           <h1><span class="shield-ic">🛡️</span> <span id="twTitle" class="tw-title"></span></h1>
         </div>
         <button type="button" class="btn-ghost" onclick="logoutAll()">Sign Out</button>
@@ -417,7 +422,7 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
             <option value="light">Light (Keep faint text safe)</option>
             <option value="medium">Medium (Remove gray/stamp watermarks)</option>
             <option value="strong">Strong (Aggressive clean — best for heavy watermarks)</option>
-            <option value="ultra" selected>Ultra (Strip color/banner — 100% clean)</option>
+            <option value="ultra" selected>Ultra (Aggressive + Color-Preserving — 100% clean)</option>
           </select>
         </div>
         <div>
@@ -426,7 +431,7 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
         </div>
         <div>
           <label for="wmOpacity">Your Watermark Opacity (0.15 - 0.85)</label>
-          <input id="wmOpacity" type="number" step="0.05" min="0.15" max="0.85" value="0.35" />
+          <input id="wmOpacity" type="number" step="0.05" min="0.15" max="0.85" value="0.55" />
         </div>
         <div>
           <label for="startPage">Start Page</label>
@@ -436,17 +441,20 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
           <label for="endPage">End Page (0 = All pages)</label>
           <input id="endPage" type="number" min="0" value="10" />
         </div>
+
         <div style="grid-column:1/-1;">
-          <label>Watermark (Locked — Only Your Name)</label>
+          <label>RGB Watermark (Locked — Only Your Name)</label>
           <div class="wm-locked">
             <span class="lock-ic">🔒</span>
             <span>@SHIVANAND ARYAN</span>
           </div>
         </div>
-        <div style="grid-column:1/-1;" id="logoSection">
+
+        <!-- ===== LOGO SECTION ===== -->
+        <div style="grid-column:1/-1;">
           <label>Logo (Upload Once → Permanently Locked)</label>
 
-          <!-- ===== UPLOAD UI (shown only first time) ===== -->
+          <!-- Upload UI -->
           <div id="logoUploadArea" class="logo-upload">
             <div class="banner">
               <span class="ic">📤</span>
@@ -464,7 +472,7 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
             </div>
           </div>
 
-          <!-- ===== LOCKED UI (shown after upload) ===== -->
+          <!-- Locked UI -->
           <div id="logoLockedArea" class="logo-locked" style="display:none;" title="Logo is permanently locked">
             <img id="lockedLogoPreview" alt="Saved Logo" />
             <div class="logo-meta">
@@ -477,7 +485,7 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
       </div>
 
       <div class="row" style="margin-top:16px;">
-        <button type="button" id="previewBtn" onclick="previewPage1()" disabled>1. Preview Page (With Watermark)</button>
+        <button type="button" id="previewBtn" onclick="previewPage1()" disabled>1. Preview Page (RGB Watermark)</button>
         <button type="button" id="downloadBtn" onclick="processPdf()" disabled>2. Download PDF</button>
         <button type="button" class="btn-ghost" id="editPresetBtn" onclick="togglePresetEdit(true)" style="display:none;">Edit Preset</button>
         <button type="button" class="btn-ghost" id="savePresetBtn" onclick="savePresetLock()">Save &amp; Lock Preset</button>
@@ -486,16 +494,16 @@ canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 
 
       <div class="pdf-progress" id="pdfProgress">
         <div class="head">
-          <span><span class="doc-ic">📄</span> Cleaning &amp; Watermarking</span>
+          <span><span class="doc-ic">📄</span> Cleaning &amp; RGB Watermarking</span>
           <span id="pdfProgressText">0%</span>
         </div>
         <div class="track"><div class="fill" id="pdfProgressFill"></div></div>
       </div>
 
-      <div class="preview-box">
+      <div class="preview-box" id="previewBox">
         <div class="scan-line"></div>
         <div class="wm-shimmer" id="previewShimmer" style="display:none;"></div>
-        <div class="sub" style="margin-bottom:8px;">Preview (Cleaned + Auto-Cropped + Aapka Watermark)</div>
+        <div class="sub" style="margin-bottom:8px;">Preview (Cleaned + Auto-Cropped + RGB Watermark)</div>
         <canvas id="previewCanvas"></canvas>
       </div>
     </div>
@@ -522,8 +530,8 @@ const FIREBASE_CONFIG = {
 
 /* ===== FIXED CONSTANTS ===== */
 const FIXED_WATERMARK = "@SHIVANAND ARYAN";
-const PRESET_KEY = "pdfVaultPresetV5";
-const LOGO_KEY = "pdfVaultGlobalLogo_LOCKED_V1"; // Global, NOT per-user
+const PRESET_KEY = "pdfVaultPresetV6";
+const LOGO_KEY = "pdfVaultGlobalLogo_LOCKED_V2";
 const LOCKABLE_IDS = ["wmRemoveMode","cropPad","wmOpacity"];
 
 const app = initializeApp(FIREBASE_CONFIG);
@@ -537,11 +545,11 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 let pdfSnapshotBytes = null;
 let pdfSnapshotName = "document.pdf";
 let previewDone = false;
-let savedLogoDataUrl = ""; // loaded from localStorage
+let savedLogoDataUrl = "";
 let __logoImgCache = null;
 
 /* ============================================================
-   LOGO STORAGE — Upload ONCE → Permanently LOCKED
+   LOGO STORAGE — Upload ONCE → Permanently LOCKED (localStorage)
    ============================================================ */
 function loadGlobalLogo(){
   try {
@@ -560,9 +568,7 @@ function saveGlobalLogo(dataUrl){
     localStorage.setItem(LOGO_KEY, dataUrl);
     savedLogoDataUrl = dataUrl;
     return true;
-  } catch (e){
-    return false; // storage full
-  }
+  } catch (e){ return false; }
 }
 
 function clearGlobalLogo(){
@@ -571,7 +577,6 @@ function clearGlobalLogo(){
   __logoImgCache = null;
 }
 
-/* ===== COMPRESS IMAGE (resize to max 512px) ===== */
 function compressImageFile(file, maxSize = 512){
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -599,7 +604,6 @@ function compressImageFile(file, maxSize = 512){
   });
 }
 
-/* ===== RENDER LOGO UI STATE ===== */
 function renderLogoState(){
   const up = document.getElementById("logoUploadArea");
   const lk = document.getElementById("logoLockedArea");
@@ -626,7 +630,6 @@ function updateActionButtons(){
   if (downloadBtn) downloadBtn.disabled = !(hasLogo && previewDone);
 }
 
-/* ===== UPLOAD LOGO + LOCK FOREVER ===== */
 window.uploadLogoAndLock = async () => {
   const file = document.getElementById("logoFile").files?.[0];
   if (!file){
@@ -638,16 +641,13 @@ window.uploadLogoAndLock = async () => {
   try {
     setMsg("logoMsg", "Compressing & saving logo...");
     const dataUrl = await compressImageFile(file, 512);
-    // Size check: localStorage typically 5-10MB total
     const sizeKB = Math.round((dataUrl.length / 1024));
     if (sizeKB > 3500){
-      throw new Error("Logo too large (" + sizeKB + " KB). Try a smaller image.");
+      throw new Error("Logo too large (" + sizeKB + " KB). Try smaller image.");
     }
     const ok = saveGlobalLogo(dataUrl);
-    if (!ok){
-      throw new Error("Browser storage full. Try a smaller image.");
-    }
-    __logoImgCache = null; // reset cache
+    if (!ok) throw new Error("Browser storage full. Try smaller image.");
+    __logoImgCache = null;
     setMsg("logoMsg", "✅ Logo saved & permanently locked! (" + sizeKB + " KB)");
     renderLogoState();
   } catch (e){
@@ -657,7 +657,7 @@ window.uploadLogoAndLock = async () => {
   }
 };
 
-/* ===== HIDDEN RESET (5 quick clicks on locked logo) ===== */
+/* Hidden 5-click reset on locked logo */
 (function initLogoReset(){
   const lk = document.getElementById("logoLockedArea");
   if (!lk) return;
@@ -676,7 +676,6 @@ window.uploadLogoAndLock = async () => {
   });
 })();
 
-/* ===== GET LOGO DOM IMAGE (cached) ===== */
 function loadImageFromUrl(src){
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -756,6 +755,8 @@ function setPreviewState(ready){
   updateActionButtons();
   const sh = document.getElementById("previewShimmer");
   if (sh) sh.style.display = ready ? "block" : "none";
+  const pb = document.getElementById("previewBox");
+  if (pb) pb.classList.toggle("rgb-active", ready);
 }
 
 function openStudioForUser(u){
@@ -839,7 +840,7 @@ function setPresetLocked(locked){
 window.togglePresetEdit = (unlock) => {
   if (unlock){
     setPresetLocked(false);
-    setMsg("studioMsg", "Preset unlocked. Edit settings and click Save & Lock Preset. (Watermark & Logo hamesha locked rahenge)");
+    setMsg("studioMsg", "Preset unlocked. Edit settings and click Save & Lock Preset. (RGB Watermark & Logo hamesha locked rahenge)");
   }
 };
 
@@ -847,12 +848,12 @@ window.savePresetLock = async () => {
   const preset = {
     wmRemoveMode: document.getElementById("wmRemoveMode").value || "ultra",
     cropPad: Math.max(0, Number(document.getElementById("cropPad").value) || 0),
-    wmOpacity: Math.min(0.85, Math.max(0.15, Number(document.getElementById("wmOpacity").value) || 0.35))
+    wmOpacity: Math.min(0.85, Math.max(0.15, Number(document.getElementById("wmOpacity").value) || 0.55))
   };
   try {
     localStorage.setItem(PRESET_KEY, JSON.stringify(preset));
     setPresetLocked(true);
-    setMsg("studioMsg", "Preset saved & locked. Watermark + Logo hamesha fixed rahenge.");
+    setMsg("studioMsg", "Preset saved & locked. RGB Watermark + Logo hamesha fixed rahenge.");
   } catch {
     setMsg("studioMsg", "Could not save preset.", true);
   }
@@ -873,10 +874,10 @@ function loadSavedPreset(){
 }
 
 /* ============================================================
-   100% WATERMARK REMOVAL PIPELINE
+   100% WATERMARK REMOVAL PIPELINE (COLOR-PRESERVING)
    ============================================================ */
 
-/* ----- Layer 1: Strip annotations + OCGs ----- */
+/* Layer 1: Strip annotations + OCGs */
 async function stripPdfWatermarkLayers(bytes){
   try {
     const pdfDoc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
@@ -902,7 +903,7 @@ async function stripPdfWatermarkLayers(bytes){
   }
 }
 
-/* ----- Layer 2: Detect text watermarks ----- */
+/* Layer 2: Detect text watermarks */
 async function detectTextWatermarkBoxes(pdfPage, viewport){
   try {
     const textContent = await pdfPage.getTextContent();
@@ -972,13 +973,11 @@ async function detectTextWatermarkBoxes(pdfPage, viewport){
         const minY = Math.min(...ys), maxY = Math.max(...ys);
         const pad = isDiagonal ? 40 : 10;
         boxes.push({
-          x: minX - pad,
-          y: minY - pad,
+          x: minX - pad, y: minY - pad,
           width: (maxX - minX) + pad * 2,
           height: (maxY - minY) + pad * 2,
           text: it.str.trim(),
-          diagonal: isDiagonal,
-          score
+          diagonal: isDiagonal, score
         });
       }
     });
@@ -990,13 +989,14 @@ async function detectTextWatermarkBoxes(pdfPage, viewport){
   }
 }
 
-/* ----- Layer 3: Enhanced pixel cleaning ----- */
+/* Layer 3: Enhanced pixel cleaning — COLOR-PRESERVING */
 function cleanAndAutoCropCanvas(canvas, mode, pad){
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const { width, height } = canvas;
   const img = ctx.getImageData(0, 0, width, height);
   const d = img.data;
 
+  /* Build color histogram of likely-watermark colors */
   const hist = {};
   const step = 4 * 6;
   for (let i = 0; i < d.length; i += step){
@@ -1017,7 +1017,7 @@ function cleanAndAutoCropCanvas(canvas, mode, pad){
     light:  { lumaHigh: 242, lumaLow: 175, chromaMax: 25 },
     medium: { lumaHigh: 228, lumaLow: 145, chromaMax: 45 },
     strong: { lumaHigh: 205, lumaLow: 115, chromaMax: 75 },
-    ultra:  { lumaHigh: 175, lumaLow: 85,  chromaMax: 120 }
+    ultra:  { lumaHigh: 195, lumaLow: 100, chromaMax: 100 }
   }[mode] || { lumaHigh: 228, lumaLow: 145, chromaMax: 45 };
 
   let minX = width, minY = height, maxX = 0, maxY = 0;
@@ -1041,26 +1041,40 @@ function cleanAndAutoCropCanvas(canvas, mode, pad){
       let isWatermark = false;
 
       if (mode === "ultra"){
-        if (luma > cfg.lumaHigh || chroma > cfg.chromaMax || nearWmColor(r,g,b)){
+        /* === ULTRA: Color-Preserving aggressive cleanup === */
+        // Only whiten pixels that look like watermark
+        const likelyWm = (
+          nearWmColor(r, g, b) ||
+          (luma > 195 && chroma < 55) ||
+          (chroma > 105 && luma > 150)
+        );
+        if (likelyWm){
           isWatermark = true;
-        } else if (luma < cfg.lumaLow){
-          d[i] = 0; d[i+1] = 0; d[i+2] = 0;
-          foundInk = true;
-          if (x < minX) minX = x; if (y < minY) minY = y;
-          if (x > maxX) maxX = x; if (y > maxY) maxY = y;
         } else {
-          isWatermark = true;
+          // KEEP ORIGINAL COLOR — no forced black!
+          if (luma < 240){
+            foundInk = true;
+            if (x < minX) minX = x; if (y < minY) minY = y;
+            if (x > maxX) maxX = x; if (y > maxY) maxY = y;
+          }
         }
       } else {
+        /* === Light/Medium/Strong: already color-preserving === */
         if (luma > cfg.lumaHigh){
-          // background
+          // Background — leave as-is
         } else if (luma < cfg.lumaLow){
+          // Content — KEEP ORIGINAL COLOR
           foundInk = true;
           if (x < minX) minX = x; if (y < minY) minY = y;
           if (x > maxX) maxX = x; if (y > maxY) maxY = y;
         } else if (chroma > cfg.chromaMax){
+          // Saturated mid-tone — likely watermark
+          isWatermark = true;
+        } else if (nearWmColor(r, g, b)){
+          // Matches detected watermark color
           isWatermark = true;
         } else {
+          // Mid-tone gray — likely watermark
           isWatermark = true;
         }
       }
@@ -1082,41 +1096,114 @@ function cleanAndAutoCropCanvas(canvas, mode, pad){
   const ch = Math.max(120, ey - sy);
 
   const cropped = document.createElement("canvas");
-  cropped.width = cw;
-  cropped.height = ch;
+  cropped.width = cw; cropped.height = ch;
   cropped.getContext("2d").drawImage(canvas, sx, sy, cw, ch, 0, 0, cw, ch);
   return cropped;
 }
 
-/* ----- Apply @SHIVANAND ARYAN watermark + saved logo ----- */
+/* ============================================================
+   RGB WATERMARK — Rainbow gradient + Chromatic aberration + Glow
+   (gives "RGB animation" look in the static PDF)
+   ============================================================ */
+function drawRGBText(ctx, text, x, y, fontSize, opacity, phase = 0){
+  ctx.save();
+  ctx.font = `900 ${fontSize}px Inter, Arial, sans-serif`;
+  ctx.translate(x, y);
+  ctx.rotate(-0.32);
+
+  const textW = ctx.measureText(text).width;
+
+  /* Chromatic aberration: cyan / magenta / yellow offsets */
+  ctx.globalAlpha = opacity * 0.55;
+  ctx.fillStyle = "#00ffff";
+  ctx.fillText(text, -Math.max(2, fontSize * 0.06), 0);
+  ctx.fillStyle = "#ff00ff";
+  ctx.fillText(text, Math.max(2, fontSize * 0.06), 0);
+  ctx.fillStyle = "#ffff00";
+  ctx.fillText(text, 0, -Math.max(2, fontSize * 0.06));
+
+  /* Main rainbow gradient */
+  ctx.globalAlpha = opacity;
+  const grad = ctx.createLinearGradient(0, 0, textW, 0);
+  const stops = [
+    [0.00, "#ff0040"],  // red
+    [0.14, "#ff8800"],  // orange
+    [0.28, "#ffee00"],  // yellow
+    [0.42, "#00ee44"],  // green
+    [0.56, "#00ddff"],  // cyan
+    [0.70, "#4455ff"],  // blue
+    [0.84, "#cc00ff"],  // purple
+    [1.00, "#ff0066"]   // pink
+  ];
+  stops.forEach(([stop, color]) => {
+    let s = (stop + phase) % 1;
+    if (s < 0) s += 1;
+    grad.addColorStop(s, color);
+  });
+
+  ctx.fillStyle = grad;
+  ctx.shadowColor = "rgba(255,0,128,0.75)";
+  ctx.shadowBlur = Math.max(8, fontSize * 0.15);
+  ctx.fillText(text, 0, 0);
+
+  /* Extra cyan glow layer */
+  ctx.globalAlpha = opacity * 0.5;
+  ctx.shadowColor = "rgba(0,255,255,0.85)";
+  ctx.shadowBlur = Math.max(10, fontSize * 0.2);
+  ctx.fillText(text, 0, 0);
+  ctx.shadowBlur = 0;
+
+  ctx.restore();
+}
+
 function applyBrandingOnCanvas(canvas, opacity, logoImg){
   const ctx = canvas.getContext("2d");
   const w = canvas.width, h = canvas.height;
   const wmText = FIXED_WATERMARK;
 
-  /* 1) Main diagonal text watermark */
+  /* 1) MAIN DIAGONAL RGB WATERMARK */
+  const fontSize = Math.max(26, Math.round(w * 0.05));
+  drawRGBText(ctx, wmText, w * 0.14, h * 0.56, fontSize, opacity, 0);
+
+  /* 2) Secondary diagonal RGB watermark (different phase — simulated "animation") */
+  const fontSize2 = Math.max(18, Math.round(w * 0.032));
   ctx.save();
-  ctx.globalAlpha = opacity;
-  ctx.fillStyle = "#1e3a8a";
-  ctx.font = `900 ${Math.max(24, Math.round(w * 0.048))}px Inter, Arial, sans-serif`;
-  ctx.translate(w * 0.16, h * 0.56);
-  ctx.rotate(-0.32);
-  ctx.fillText(wmText, 0, 0);
+  ctx.globalAlpha = opacity * 0.75;
+  drawRGBText(ctx, wmText, w * 0.55, h * 0.18, fontSize2, 1.0, 0.45);
   ctx.restore();
 
-  /* 2) Logo at top-right corner */
+  /* 3) RGB FOOTER */
+  ctx.save();
+  const footerY = h - 16;
+  const footerW = 320;
+  const fGrad = ctx.createLinearGradient(16, footerY, 16 + footerW, footerY);
+  fGrad.addColorStop(0.00, "#ff0040");
+  fGrad.addColorStop(0.14, "#ff8800");
+  fGrad.addColorStop(0.28, "#ffee00");
+  fGrad.addColorStop(0.42, "#00ee44");
+  fGrad.addColorStop(0.56, "#00ddff");
+  fGrad.addColorStop(0.70, "#4455ff");
+  fGrad.addColorStop(0.84, "#cc00ff");
+  fGrad.addColorStop(1.00, "#ff0066");
+  ctx.fillStyle = fGrad;
+  ctx.font = "900 14px Inter, Arial, sans-serif";
+  ctx.shadowColor = "rgba(0,255,255,0.6)";
+  ctx.shadowBlur = 6;
+  ctx.fillText(`CREATED BY ${wmText}`, 16, footerY);
+  ctx.restore();
+
+  /* 4) LOGO (top-right corner) */
   if (logoImg){
-    const logoSize = Math.max(70, Math.min(150, w * 0.14));
+    const logoSize = Math.max(72, Math.min(150, w * 0.14));
     const pad = 18;
     const lx = w - logoSize - pad;
     const ly = pad;
 
     ctx.save();
-    ctx.globalAlpha = Math.min(0.9, opacity + 0.4);
+    ctx.globalAlpha = Math.min(0.92, opacity + 0.35);
     ctx.shadowColor = "rgba(56,189,248,0.65)";
     ctx.shadowBlur = 16;
 
-    // rounded square clip
     const r = logoSize * 0.22;
     ctx.beginPath();
     ctx.moveTo(lx + r, ly);
@@ -1133,25 +1220,23 @@ function applyBrandingOnCanvas(canvas, opacity, logoImg){
     ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
     ctx.restore();
 
-    /* 3) Small text under logo */
+    /* Small RGB caption under logo */
     ctx.save();
-    ctx.globalAlpha = Math.min(0.9, opacity + 0.35);
-    ctx.fillStyle = "#1e3a8a";
-    ctx.font = "700 10px Inter, Arial, sans-serif";
+    const capW = ctx.measureText(wmText).width;
+    ctx.font = "700 11px Inter, Arial, sans-serif";
+    const capGrad = ctx.createLinearGradient(w - 180, ly + logoSize + 14, w - 18, ly + logoSize + 14);
+    capGrad.addColorStop(0, "#ff0040");
+    capGrad.addColorStop(0.5, "#00ddff");
+    capGrad.addColorStop(1, "#cc00ff");
+    ctx.fillStyle = capGrad;
+    ctx.globalAlpha = Math.min(0.9, opacity + 0.3);
     ctx.textAlign = "right";
-    ctx.fillText(wmText, w - 18, ly + logoSize + 14);
+    ctx.fillText(wmText, w - 18, ly + logoSize + 16);
     ctx.restore();
   }
-
-  /* 4) Footer badge */
-  ctx.save();
-  ctx.fillStyle = "#ea580c";
-  ctx.font = "800 13px Inter, Arial, sans-serif";
-  ctx.fillText(`CREATED BY ${wmText}`, 16, h - 12);
-  ctx.restore();
 }
 
-/* ----- Process one page completely ----- */
+/* Process one page */
 async function processPageForPreview(pdfPage, viewport, opts){
   const temp = document.createElement("canvas");
   temp.width = viewport.width;
@@ -1172,7 +1257,7 @@ async function processPageForPreview(pdfPage, viewport, opts){
   return cleaned;
 }
 
-/* ----- Preview Page ----- */
+/* Preview Page */
 window.previewPage1 = async () => {
   if (!savedLogoDataUrl){
     setMsg("studioMsg", "⚠ Pehle LOGO upload karein (one-time setup). Phir Preview kar sakte hain.", true);
@@ -1191,7 +1276,7 @@ window.previewPage1 = async () => {
     const opts = {
       mode: document.getElementById("wmRemoveMode").value || "ultra",
       pad: Math.max(0, Number(document.getElementById("cropPad").value) || 16),
-      opacity: Math.min(0.85, Math.max(0.15, Number(document.getElementById("wmOpacity").value) || 0.35)),
+      opacity: Math.min(0.85, Math.max(0.15, Number(document.getElementById("wmOpacity").value) || 0.55)),
       logoImg
     };
 
@@ -1220,24 +1305,24 @@ function setProgress(pct, text){
   if (label) label.textContent = text || (pct + "%");
 }
 
-/* ----- Success burst ----- */
 function showSuccessBurst(){
-  const colors = ["#38bdf8","#818cf8","#f97316","#34d399","#f472b6"];
-  for (let i = 0; i < 55; i++){
+  const colors = ["#ff0040","#ff8800","#ffee00","#00ee44","#00ddff","#4455ff","#cc00ff"];
+  for (let i = 0; i < 65; i++){
     const p = document.createElement("div");
     p.style.cssText = `
       position:fixed;pointer-events:none;z-index:9998;
-      width:9px;height:14px;border-radius:2px;
+      width:10px;height:15px;border-radius:2px;
       background:${colors[i % colors.length]};
       left:50%;top:50%;
+      box-shadow:0 0 12px ${colors[i % colors.length]};
     `;
     document.body.appendChild(p);
     const angle = Math.random() * Math.PI * 2;
-    const dist = 120 + Math.random() * 320;
+    const dist = 140 + Math.random() * 360;
     p.animate([
       { transform: "translate(-50%,-50%) rotate(0deg) scale(1)", opacity: 1 },
       { transform: `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist - 180}px) rotate(${Math.random()*900-450}deg) scale(0.3)`, opacity: 0 }
-    ], { duration: 1100 + Math.random() * 600, easing: "cubic-bezier(.15,.8,.3,1)" })
+    ], { duration: 1200 + Math.random() * 600, easing: "cubic-bezier(.15,.8,.3,1)" })
     .onfinish = () => p.remove();
   }
   const toast = document.createElement("div");
@@ -1247,7 +1332,7 @@ function showSuccessBurst(){
   setTimeout(() => toast.remove(), 3400);
 }
 
-/* ----- Full PDF Processing ----- */
+/* Full PDF Processing */
 window.processPdf = async () => {
   if (!savedLogoDataUrl){
     setMsg("studioMsg", "⚠ Logo upload karein pehle.", true);
@@ -1276,7 +1361,7 @@ window.processPdf = async () => {
     const opts = {
       mode: document.getElementById("wmRemoveMode").value || "ultra",
       pad: Math.max(0, Number(document.getElementById("cropPad").value) || 16),
-      opacity: Math.min(0.85, Math.max(0.15, Number(document.getElementById("wmOpacity").value) || 0.35)),
+      opacity: Math.min(0.85, Math.max(0.15, Number(document.getElementById("wmOpacity").value) || 0.55)),
       logoImg
     };
 
@@ -1325,7 +1410,7 @@ window.processPdf = async () => {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
 
     setProgress(100, "100% • Done");
-    setMsg("studioMsg", "✅ PDF ready! Watermark: @SHIVANAND ARYAN + locked logo");
+    setMsg("studioMsg", "✅ PDF ready! RGB Watermark: @SHIVANAND ARYAN + locked logo");
     showSuccessBurst();
 
     setTimeout(() => {
@@ -1336,12 +1421,10 @@ window.processPdf = async () => {
     console.error(e);
     setMsg("studioMsg", "Error: " + (e?.message || e), true);
     setProgress(0, "0% • Failed");
-  } finally {
-    btn.disabled = false;
   }
 };
 
-/* ===== INIT ON PAGE LOAD ===== */
+/* ===== INIT ===== */
 loadGlobalLogo();
 renderLogoState();
 </script>
