@@ -1,561 +1,983 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDF Vault Studio | @SHIVANAND ARYAN</title>
-  <style>
-    :root {
-      --bg: #070d19;
-      --panel: #0f1b33;
-      --panel-2: #162647;
-      --ink: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --ok: #34d399;
-      --err: #f87171;
-      --border: rgba(148, 163, 184, 0.22);
-    }
-    * { box-sizing: border-box; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
-    body {
-      margin: 0;
-      padding: clamp(12px, 3vw, 24px);
-      background:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 38%),
-        radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.14), transparent 38%),
-        var(--bg);
-      color: var(--ink);
-      min-height: 100dvh;
-      overflow-x: hidden;
-    }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: clamp(16px, 3vw, 24px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      margin-bottom: 16px;
-    }
-    .chip {
-      display: inline-block;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 700;
-    }
-    h1, h2 { margin: 8px 0 6px; }
-    p.sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--ink);
-      font-size: 14px;
-    }
-    input:disabled, select:disabled { opacity: 0.65; cursor: not-allowed; }
-    button {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #061021;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-ghost {
-      background: var(--panel-2);
-      color: var(--ink);
-      border: 1px solid var(--border);
-    }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
-    .ok { color: var(--ok); }
-    .err { color: var(--err); }
-    .preview-box {
-      margin-top: 16px;
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      background: rgba(22, 38, 71, 0.45);
-      text-align: center;
-    }
-    canvas { max-width: 100%; border-radius: 10px; background: #fff; }
-    .creator-wrap { display: flex; justify-content: center; margin: 22px 0 8px; }
-    .creator-pill {
-      padding: 10px 24px;
-      border-radius: 999px;
-      background: rgba(15, 27, 51, 0.92);
-      border: 1.5px solid rgba(249, 115, 22, 0.85);
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.1em;
-      color: #f97316;
-    }
-    .creator-pill span { color: var(--accent); }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PDF Vault Studio | @SHIVANAND ARYAN</title>
+<style>
+:root{
+  --bg:#070d19; --panel:#0f1b33; --panel-2:#162647;
+  --ink:#f1f5f9; --muted:#94a3b8;
+  --accent:#38bdf8; --accent-2:#818cf8;
+  --ok:#34d399; --err:#f87171;
+  --orange:#f97316;
+  --border:rgba(148,163,184,0.22);
+}
+*{box-sizing:border-box;font-family:"Inter","Segoe UI",system-ui,sans-serif}
+html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
+body{
+  margin:0;padding:clamp(12px,3vw,24px);
+  background:#070d19;color:var(--ink);min-height:100dvh;
+  position:relative;
+}
+
+/* ===== PDF-THEMED ANIMATED BACKGROUND ===== */
+.pdf-bg{
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(circle at 12% 8%,rgba(56,189,248,0.16),transparent 40%),
+    radial-gradient(circle at 88% 12%,rgba(129,140,248,0.16),transparent 40%),
+    radial-gradient(circle at 50% 95%,rgba(249,115,22,0.12),transparent 45%),
+    #070d19;
+}
+.pdf-bg::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(56,189,248,0.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(129,140,248,0.07) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 85%);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 85%);
+  animation:gridDrift 26s linear infinite;
+}
+@keyframes gridDrift{to{background-position:44px 44px}}
+
+/* Floating PDF pages */
+.pdf-float{
+  position:absolute;width:56px;height:74px;
+  border-radius:6px;background:linear-gradient(160deg,#162647,#0f1b33);
+  border:1.5px solid rgba(56,189,248,0.5);
+  box-shadow:0 0 22px rgba(56,189,248,0.25),inset 0 0 10px rgba(56,189,248,0.1);
+  animation:pageRise linear infinite;
+  opacity:0;
+}
+.pdf-float::before{
+  content:"";position:absolute;top:0;right:0;width:14px;height:14px;
+  background:linear-gradient(225deg,transparent 50%,rgba(56,189,248,0.45) 50%);
+  border-bottom-left-radius:4px;
+}
+.pdf-float::after{
+  content:"";position:absolute;top:22px;left:8px;right:8px;height:3px;
+  background:rgba(129,140,248,0.5);border-radius:2px;
+  box-shadow:0 8px 0 rgba(129,140,248,0.35),0 16px 0 rgba(129,140,248,0.2),0 24px 0 rgba(129,140,248,0.12);
+}
+@keyframes pageRise{
+  0%{transform:translateY(0) rotate(-8deg) scale(0.7);opacity:0}
+  10%{opacity:0.7}
+  85%{opacity:0.6}
+  100%{transform:translateY(-115vh) rotate(22deg) scale(1.15);opacity:0}
+}
+
+/* Scanning line */
+.scan-beam{
+  position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(56,189,248,0.9),rgba(129,140,248,0.9),transparent);
+  box-shadow:0 0 18px 2px rgba(56,189,248,0.8);
+  animation:beamScan 5.5s ease-in-out infinite;
+}
+@keyframes beamScan{
+  0%{top:-5%;opacity:0}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{top:105%;opacity:0}
+}
+.beam-2{animation-delay:2.7s;background:linear-gradient(90deg,transparent,rgba(249,115,22,0.7),transparent);box-shadow:0 0 14px 1px rgba(249,115,22,0.6)}
+
+/* Floating orange particles */
+.pdf-spark{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle,#f97316,transparent 70%);
+  animation:sparkDrift linear infinite;
+  opacity:0.75;
+}
+@keyframes sparkDrift{
+  0%{transform:translate(0,0) scale(0.6);opacity:0}
+  20%{opacity:0.85}
+  100%{transform:translate(var(--dx,40px),-120px) scale(1.3);opacity:0}
+}
+
+/* ===== LAYOUT ===== */
+.wrap{max-width:980px;margin:0 auto;position:relative;z-index:1}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);border-radius:18px;
+  padding:clamp(16px,3vw,24px);
+  box-shadow:0 20px 50px rgba(0,0,0,0.45);
+  margin-bottom:16px;
+  animation:cardIn 0.55s cubic-bezier(.2,1.2,.4,1) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(0.98)}}
+.chip{
+  display:inline-block;padding:5px 11px;border-radius:999px;
+  background:rgba(56,189,248,0.14);color:var(--accent);
+  font-size:12px;font-weight:700;
+  animation:chipGlow 3.2s ease-in-out infinite;
+}
+@keyframes chipGlow{
+  0%,100%{box-shadow:0 0 0 rgba(56,189,248,0)}
+  50%{box-shadow:0 0 16px rgba(56,189,248,0.35)}
+}
+
+/* Typewriter title */
+.tw-title{white-space:pre;display:inline-block;overflow:hidden}
+.tw-title .cur{
+  display:inline-block;width:2px;height:1em;vertical-align:text-bottom;
+  background:var(--orange);margin-left:2px;
+  animation:curBlink 0.9s steps(1) infinite;
+}
+@keyframes curBlink{50%{opacity:0}}
+
+/* Shield / unlock icon animation */
+.shield-ic{
+  display:inline-block;vertical-align:middle;
+  animation:shieldPulse 2.4s ease-in-out infinite;
+}
+@keyframes shieldPulse{
+  0%,100%{transform:scale(1);filter:drop-shadow(0 0 4px rgba(52,211,153,0.5))}
+  50%{transform:scale(1.08);filter:drop-shadow(0 0 14px rgba(52,211,153,0.9))}
+}
+
+h1,h2{margin:8px 0 6px}
+p.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px}
+input,select{
+  width:100%;padding:10px 12px;border-radius:10px;
+  border:1px solid var(--border);background:var(--panel-2);color:var(--ink);
+  font-size:14px;
+}
+input:disabled,select:disabled{opacity:0.65;cursor:not-allowed}
+button{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#061021;border:none;padding:11px 16px;border-radius:10px;
+  font-weight:800;cursor:pointer;transition:transform 0.15s,filter 0.15s;
+}
+button:hover{filter:brightness(1.08)}
+button:active{transform:scale(0.96)}
+button:disabled{opacity:0.5;cursor:not-allowed}
+.btn-ghost{background:var(--panel-2);color:var(--ink);border:1px solid var(--border)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{font-size:13px;margin-top:10px;min-height:18px}
+.ok{color:var(--ok)}
+.err{color:var(--err)}
+
+/* Preview box with scan line */
+.preview-box{
+  margin-top:16px;border:1px dashed var(--border);border-radius:14px;
+  padding:14px;background:rgba(22,38,71,0.45);text-align:center;
+  position:relative;overflow:hidden;
+}
+.preview-box .scan-line{
+  position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),var(--orange),transparent);
+  box-shadow:0 0 14px 2px rgba(56,189,248,0.7);
+  animation:previewScan 3.2s linear infinite;
+  pointer-events:none;z-index:2;
+}
+@keyframes previewScan{
+  0%{top:0;opacity:0}
+  8%{opacity:1}
+  92%{opacity:1}
+  100%{top:100%;opacity:0}
+}
+canvas{max-width:100%;border-radius:10px;background:#fff;display:block;margin:0 auto}
+
+/* Processing progress bar */
+.pdf-progress{
+  margin-top:14px;padding:12px 14px;border-radius:12px;
+  background:rgba(22,38,71,0.6);border:1px solid var(--border);
+  display:none;
+}
+.pdf-progress.show{display:block;animation:cardIn 0.35s both}
+.pdf-progress .head{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;font-weight:800;color:var(--accent);margin-bottom:8px;
+}
+.pdf-progress .track{
+  height:8px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;
+}
+.pdf-progress .fill{
+  height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,#38bdf8,#818cf8,#f97316,#38bdf8);
+  background-size:220% auto;
+  animation:flowBar 2.4s linear infinite;
+  transition:width 0.4s ease;
+}
+@keyframes flowBar{to{background-position:220% center}}
+.pdf-progress .doc-ic{
+  display:inline-block;font-size:18px;margin-right:6px;
+  animation:docWiggle 1.2s ease-in-out infinite;
+}
+@keyframes docWiggle{
+  0%,100%{transform:rotate(-6deg) scale(1)}
+  50%{transform:rotate(6deg) scale(1.1)}
+}
+
+.creator-wrap{display:flex;justify-content:center;margin:22px 0 8px}
+.creator-pill{
+  padding:10px 24px;border-radius:999px;
+  background:rgba(15,27,51,0.92);
+  border:1.5px solid rgba(249,115,22,0.85);
+  font-size:12px;font-weight:900;letter-spacing:0.1em;color:#f97316;
+  animation:pillGlow 3s ease-in-out infinite;
+}
+.creator-pill span{color:var(--accent)}
+@keyframes pillGlow{
+  0%,100%{box-shadow:0 0 18px rgba(249,115,22,0.25)}
+  50%{box-shadow:0 0 30px rgba(249,115,22,0.55)}
+}
+
+/* Watermark shimmer on preview */
+.wm-shimmer{
+  position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(115deg,transparent 30%,rgba(56,189,248,0.08) 45%,rgba(129,140,248,0.12) 50%,rgba(56,189,248,0.08) 55%,transparent 70%);
+  background-size:300% 100%;
+  animation:wmSweep 4.5s linear infinite;
+  border-radius:10px;
+}
+@keyframes wmSweep{from{background-position:200% 0}to{background-position:-100% 0}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .pdf-bg::before,.scan-beam,.pdf-float,.pdf-spark{display:none !important}
+}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card" id="gateCard" style="max-width:500px; margin:36px auto; text-align:center;">
-      <div class="chip">GOOGLE SIGN-IN</div>
-      <h2>Sign in to PDF Vault Studio</h2>
-      <p class="sub">Apne Google account se sign in karein aur seedha PDF Studio kholein.</p>
-      <button type="button" style="width:100%;" id="googleLoginBtn" onclick="googleLogin()">Continue with Google</button>
-      <div class="msg" id="gateMsg"></div>
-    </div>
 
-    <div id="studioCard" style="display:none;">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div>
-            <div class="chip" id="userChip">PDF CROP &bull; WATERMARK &bull; BRANDING</div>
-            <h1>PDF Vault Studio</h1>
-          </div>
-          <button type="button" class="btn-ghost" onclick="logoutAll()">Sign Out</button>
+<!-- ===== PDF-THEMED BACKGROUND ===== -->
+<div class="pdf-bg" id="pdfBg" aria-hidden="true">
+  <div class="scan-beam"></div>
+  <div class="scan-beam beam-2"></div>
+</div>
+
+<div class="wrap">
+  <div class="card" id="gateCard" style="max-width:500px;margin:36px auto;text-align:center;">
+    <div class="chip">GOOGLE SIGN-IN</div>
+    <h2>🔓 Sign in to PDF Vault Studio</h2>
+    <p class="sub">Apne Google account se sign in karein aur seedha PDF Studio kholein.</p>
+    <button type="button" style="width:100%;" id="googleLoginBtn" onclick="googleLogin()">Continue with Google</button>
+    <div class="msg" id="gateMsg"></div>
+  </div>
+
+  <div id="studioCard" style="display:none;">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <div class="chip" id="userChip">PDF CROP &bull; WATERMARK &bull; BRANDING</div>
+          <h1><span class="shield-ic">🛡️</span> <span id="twTitle" class="tw-title"></span></h1>
         </div>
+        <button type="button" class="btn-ghost" onclick="logoutAll()">Sign Out</button>
+      </div>
 
-        <div class="grid-2" style="margin-top:14px;">
-          <div>
-            <label for="pdfFile">Source PDF (Local file recommended)</label>
-            <input id="pdfFile" type="file" accept="application/pdf" />
-          </div>
-          <div>
-            <label for="logoFile">Saved Watermark Logo (PNG/JPG)</label>
-            <input id="logoFile" type="file" accept="image/png,image/jpeg" />
-          </div>
-          <div>
-            <label for="wmText">Saved Text Watermark</label>
-            <input id="wmText" type="text" value="@SHIVANAND ARYAN" />
-          </div>
-          <div>
-            <label for="wmRemoveMode">Old Watermark Removal Strength</label>
-            <select id="wmRemoveMode">
-              <option value="light">Light (Keep faint text safe)</option>
-              <option value="medium" selected>Medium (Remove gray/stamp watermarks)</option>
-              <option value="strong">Strong (Aggressive clean — best for heavy watermarks)</option>
-              <option value="ultra">Ultra B&amp;W (Strip color/banner watermarks)</option>
-            </select>
-          </div>
-          <div>
-            <label for="cropPad">Auto-Crop Edge Padding (px)</label>
-            <input id="cropPad" type="number" min="0" max="80" value="16" />
-          </div>
-          <div>
-            <label for="wmOpacity">Your Watermark Opacity (0.05 - 0.85)</label>
-            <input id="wmOpacity" type="number" step="0.05" min="0.05" max="0.85" value="0.28" />
-          </div>
-          <div>
-            <label for="startPage">Start Page</label>
-            <input id="startPage" type="number" min="1" value="1" />
-          </div>
-          <div>
-            <label for="endPage">End Page (0 = All pages)</label>
-            <input id="endPage" type="number" min="0" value="10" />
-          </div>
+      <div class="grid-2" style="margin-top:14px;">
+        <div>
+          <label for="pdfFile">Source PDF (Local file recommended)</label>
+          <input id="pdfFile" type="file" accept="application/pdf" />
         </div>
-
-        <div class="row" style="margin-top:16px;">
-          <button type="button" id="previewBtn" onclick="previewPage1()">1. Preview Page (With Watermark)</button>
-          <button type="button" id="downloadBtn" onclick="processPdf()" disabled>2. Download PDF</button>
-          <button type="button" class="btn-ghost" id="editPresetBtn" onclick="togglePresetEdit(true)" style="display:none;">Edit Preset</button>
-          <button type="button" class="btn-ghost" id="savePresetBtn" onclick="savePresetLock()">Save &amp; Lock Preset</button>
+        <div>
+          <label for="logoFile">Saved Watermark Logo (PNG/JPG)</label>
+          <input id="logoFile" type="file" accept="image/png,image/jpeg" />
         </div>
-        <div class="msg" id="studioMsg"></div>
-
-        <div class="preview-box">
-          <div class="sub" style="margin-bottom:8px;">Preview (Cleaned + Auto-Cropped + Aapka Watermark)</div>
-          <canvas id="previewCanvas"></canvas>
+        <div>
+          <label for="wmText">Saved Text Watermark</label>
+          <input id="wmText" type="text" value="@SHIVANAND ARYAN" />
+        </div>
+        <div>
+          <label for="wmRemoveMode">Old Watermark Removal Strength</label>
+          <select id="wmRemoveMode">
+            <option value="light">Light (Keep faint text safe)</option>
+            <option value="medium" selected>Medium (Remove gray/stamp watermarks)</option>
+            <option value="strong">Strong (Aggressive clean — best for heavy watermarks)</option>
+            <option value="ultra">Ultra (Strip color/banner watermarks — 100% clean)</option>
+          </select>
+        </div>
+        <div>
+          <label for="cropPad">Auto-Crop Edge Padding (px)</label>
+          <input id="cropPad" type="number" min="0" max="80" value="16" />
+        </div>
+        <div>
+          <label for="wmOpacity">Your Watermark Opacity (0.05 - 0.85)</label>
+          <input id="wmOpacity" type="number" step="0.05" min="0.05" max="0.85" value="0.28" />
+        </div>
+        <div>
+          <label for="startPage">Start Page</label>
+          <input id="startPage" type="number" min="1" value="1" />
+        </div>
+        <div>
+          <label for="endPage">End Page (0 = All pages)</label>
+          <input id="endPage" type="number" min="0" value="10" />
         </div>
       </div>
-    </div>
 
-    <div class="creator-wrap">
-      <div class="creator-pill">CREATED BY <span>@SHIVANAND ARYAN</span></div>
+      <div class="row" style="margin-top:16px;">
+        <button type="button" id="previewBtn" onclick="previewPage1()">1. Preview Page (With Watermark)</button>
+        <button type="button" id="downloadBtn" onclick="processPdf()" disabled>2. Download PDF</button>
+        <button type="button" class="btn-ghost" id="editPresetBtn" onclick="togglePresetEdit(true)" style="display:none;">Edit Preset</button>
+        <button type="button" class="btn-ghost" id="savePresetBtn" onclick="savePresetLock()">Save &amp; Lock Preset</button>
+      </div>
+      <div class="msg" id="studioMsg"></div>
+
+      <div class="pdf-progress" id="pdfProgress">
+        <div class="head">
+          <span><span class="doc-ic">📄</span> Cleaning &amp; Watermarking</span>
+          <span id="pdfProgressText">0%</span>
+        </div>
+        <div class="track"><div class="fill" id="pdfProgressFill"></div></div>
+      </div>
+
+      <div class="preview-box">
+        <div class="scan-line"></div>
+        <div class="wm-shimmer" id="previewShimmer" style="display:none;"></div>
+        <div class="sub" style="margin-bottom:8px;">Preview (Cleaned + Auto-Cropped + Aapka Watermark)</div>
+        <canvas id="previewCanvas"></canvas>
+      </div>
     </div>
   </div>
 
-  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  <div class="creator-wrap">
+    <div class="creator-pill">CREATED BY <span>@SHIVANAND ARYAN</span></div>
+  </div>
+</div>
 
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyC9kcdjrD1uGCkZP_T40X-69JixNBbHM88",
-      authDomain: "admin-king-history.firebaseapp.com",
-      databaseURL: "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "admin-king-history",
-      appId: "1:291513529654:web:1cebfc0ee09026f322ef97"
-    };
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-    const PRESET_KEY = "pdfVaultPresetV3";
-    const LOCKABLE_IDS = ["wmText", "logoFile", "wmRemoveMode", "cropPad", "wmOpacity"];
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC9kcdjrD1uGCkZP_T40X-69JixNBbHM88",
+  authDomain: "admin-king-history.firebaseapp.com",
+  databaseURL: "https://admin-king-history-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "admin-king-history",
+  appId: "1:291513529654:web:1cebfc0ee09026f322ef97"
+};
 
-    const app = initializeApp(FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
+const PRESET_KEY = "pdfVaultPresetV3";
+const LOCKABLE_IDS = ["wmText","logoFile","wmRemoveMode","cropPad","wmOpacity"];
 
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
 
-    let savedLogoDataUrl = "";
-    let savedLogoType = "image/png";
-    let pdfSnapshotBytes = null;
-    let pdfSnapshotName = "document.pdf";
-    let previewDone = false;
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-    function setMsg(id, text, isErr = false) {
-      const el = document.getElementById(id);
-      el.textContent = text;
-      el.className = `msg ${isErr ? "err" : "ok"}`;
+let savedLogoDataUrl = "";
+let savedLogoType = "image/png";
+let pdfSnapshotBytes = null;
+let pdfSnapshotName = "document.pdf";
+let previewDone = false;
+
+/* ===== BACKGROUND ANIMATIONS ===== */
+(function initBg(){
+  const bg = document.getElementById("pdfBg");
+  if (!bg) return;
+  for (let i = 0; i < 10; i++){
+    const p = document.createElement("span");
+    p.className = "pdf-float";
+    p.style.left = (5 + Math.random() * 92) + "%";
+    p.style.bottom = "-100px";
+    p.style.animationDuration = (11 + Math.random() * 12) + "s";
+    p.style.animationDelay = -(Math.random() * 20) + "s";
+    bg.appendChild(p);
+  }
+  for (let i = 0; i < 26; i++){
+    const s = document.createElement("span");
+    s.className = "pdf-spark";
+    const sz = 4 + Math.random() * 9;
+    s.style.width = s.style.height = sz + "px";
+    s.style.left = (Math.random() * 100) + "%";
+    s.style.bottom = "-20px";
+    s.style.animationDuration = (7 + Math.random() * 10) + "s";
+    s.style.animationDelay = -(Math.random() * 14) + "s";
+    s.style.setProperty("--dx", (Math.random() * 100 - 50) + "px");
+    bg.appendChild(s);
+  }
+})();
+
+/* ===== TYPEWRITER TITLE ===== */
+(function typeTitle(){
+  const el = document.getElementById("twTitle");
+  if (!el) return;
+  const full = "PDF Vault Studio";
+  let i = 0;
+  el.innerHTML = '<span class="cur"></span>';
+  function step(){
+    if (i <= full.length){
+      el.innerHTML = full.slice(0, i) + '<span class="cur"></span>';
+      i++;
+      setTimeout(step, 85);
+    } else {
+      el.innerHTML = full + '<span class="cur"></span>';
     }
+  }
+  setTimeout(step, 300);
+})();
 
-    function setPreviewState(ready) {
-      previewDone = ready;
-      document.getElementById("downloadBtn").disabled = !ready;
-    }
+function setMsg(id, text, isErr = false){
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = `msg ${isErr ? "err" : "ok"}`;
+}
 
-    function openStudioForUser(u) {
-      document.getElementById("gateCard").style.display = "none";
-      document.getElementById("studioCard").style.display = "block";
-      document.getElementById("userChip").textContent = `${u.displayName || "Student"} • ${u.email || ""}`;
-      loadSavedPreset();
-      setPreviewState(false);
-      setMsg("studioMsg", `Signed in as ${u.email || "Student"}. Pehle 1. Preview Page dabayein.`);
-    }
+function setPreviewState(ready){
+  previewDone = ready;
+  document.getElementById("downloadBtn").disabled = !ready;
+  const sh = document.getElementById("previewShimmer");
+  if (sh) sh.style.display = ready ? "block" : "none";
+}
 
-    window.googleLogin = async () => {
-      const btn = document.getElementById("googleLoginBtn");
-      btn.disabled = true;
-      setMsg("gateMsg", "Signing in with Google...");
-      try {
-        const cred = await signInWithPopup(auth, provider);
-        openStudioForUser(cred.user);
-      } catch (e) {
-        setMsg("gateMsg", e?.message || "Google sign-in failed.", true);
-      } finally {
-        btn.disabled = false;
-      }
-    };
+function openStudioForUser(u){
+  document.getElementById("gateCard").style.display = "none";
+  document.getElementById("studioCard").style.display = "block";
+  document.getElementById("userChip").textContent = `${u.displayName || "Student"} • ${u.email || ""}`;
+  loadSavedPreset();
+  setPreviewState(false);
+  setMsg("studioMsg", `Signed in as ${u.email || "Student"}. Pehle 1. Preview Page dabayein.`);
+}
 
-    window.logoutAll = async () => {
-      await signOut(auth).catch(() => {});
-      location.reload();
-    };
+window.googleLogin = async () => {
+  const btn = document.getElementById("googleLoginBtn");
+  btn.disabled = true;
+  setMsg("gateMsg", "Signing in with Google...");
+  try {
+    const cred = await signInWithPopup(auth, provider);
+    openStudioForUser(cred.user);
+  } catch (e) {
+    setMsg("gateMsg", e?.message || "Google sign-in failed.", true);
+  } finally {
+    btn.disabled = false;
+  }
+};
 
-    onAuthStateChanged(auth, (u) => {
-      if (u?.email) openStudioForUser(u);
-    });
+window.logoutAll = async () => {
+  await signOut(auth).catch(() => {});
+  location.reload();
+};
 
-    document.getElementById("pdfFile").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      setPreviewState(false);
-      if (!file) return;
-      try {
-        const buf = await file.arrayBuffer();
-        pdfSnapshotBytes = new Uint8Array(buf.slice(0));
-        pdfSnapshotName = file.name || "document.pdf";
-        setMsg("studioMsg", `Ready: ${pdfSnapshotName}. Ab 1. Preview Page dabayein.`);
-      } catch {
-        pdfSnapshotBytes = null;
-        setMsg("studioMsg", "Could not read selected PDF. Download it locally first, then select.", true);
-      }
-    });
+onAuthStateChanged(auth, (u) => {
+  if (u?.email) openStudioForUser(u);
+});
 
-    async function ensurePdfBytes() {
-      const file = document.getElementById("pdfFile").files?.[0];
-      if (file) {
-        try {
-          const buf = await file.arrayBuffer();
-          pdfSnapshotBytes = new Uint8Array(buf.slice(0));
-          pdfSnapshotName = file.name || "document.pdf";
-          return pdfSnapshotBytes;
-        } catch {
-          if (pdfSnapshotBytes) return pdfSnapshotBytes;
-          throw new Error("File permission expired. Re-select the PDF from local storage.");
-        }
-      }
+document.getElementById("pdfFile").addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  setPreviewState(false);
+  if (!file) return;
+  try {
+    const buf = await file.arrayBuffer();
+    pdfSnapshotBytes = new Uint8Array(buf.slice(0));
+    pdfSnapshotName = file.name || "document.pdf";
+    setMsg("studioMsg", `Ready: ${pdfSnapshotName}. Ab 1. Preview Page dabayein.`);
+  } catch {
+    pdfSnapshotBytes = null;
+    setMsg("studioMsg", "Could not read selected PDF. Download it locally first, then select.", true);
+  }
+});
+
+async function ensurePdfBytes(){
+  const file = document.getElementById("pdfFile").files?.[0];
+  if (file){
+    try {
+      const buf = await file.arrayBuffer();
+      pdfSnapshotBytes = new Uint8Array(buf.slice(0));
+      pdfSnapshotName = file.name || "document.pdf";
+      return pdfSnapshotBytes;
+    } catch {
       if (pdfSnapshotBytes) return pdfSnapshotBytes;
-      throw new Error("Please select a PDF file first.");
+      throw new Error("File permission expired. Re-select the PDF from local storage.");
     }
+  }
+  if (pdfSnapshotBytes) return pdfSnapshotBytes;
+  throw new Error("Please select a PDF file first.");
+}
 
-    function setPresetLocked(locked) {
-      LOCKABLE_IDS.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = locked;
-      });
-      document.getElementById("editPresetBtn").style.display = locked ? "inline-block" : "none";
-      document.getElementById("savePresetBtn").style.display = locked ? "none" : "inline-block";
+function setPresetLocked(locked){
+  LOCKABLE_IDS.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = locked;
+  });
+  document.getElementById("editPresetBtn").style.display = locked ? "inline-block" : "none";
+  document.getElementById("savePresetBtn").style.display = locked ? "none" : "inline-block";
+}
+
+function fileToDataUrl(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || ""));
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+function loadImageFromUrl(src){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+window.togglePresetEdit = (unlock) => {
+  if (unlock){
+    setPresetLocked(false);
+    setMsg("studioMsg", "Preset unlocked. Edit watermark/logo and click Save & Lock Preset.");
+  }
+};
+
+window.savePresetLock = async () => {
+  const logoFile = document.getElementById("logoFile").files?.[0];
+  if (logoFile){
+    try {
+      savedLogoDataUrl = await fileToDataUrl(logoFile);
+      savedLogoType = logoFile.type || "image/png";
+    } catch {
+      setMsg("studioMsg", "Logo file could not be read; keeping previous logo.", true);
     }
+  }
+  const preset = {
+    wmText: (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim(),
+    wmRemoveMode: document.getElementById("wmRemoveMode").value || "medium",
+    cropPad: Math.max(0, Number(document.getElementById("cropPad").value) || 0),
+    wmOpacity: Math.min(0.85, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.28)),
+    logoDataUrl: savedLogoDataUrl,
+    logoType: savedLogoType
+  };
+  try {
+    localStorage.setItem(PRESET_KEY, JSON.stringify(preset));
+    setPresetLocked(true);
+    setMsg("studioMsg", "Watermark & logo saved and locked.");
+  } catch {
+    setMsg("studioMsg", "Logo file is too large for browser storage.", true);
+  }
+};
 
-    function fileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(String(r.result || ""));
-        r.onerror = reject;
-        r.readAsDataURL(file);
-      });
-    }
+function loadSavedPreset(){
+  try {
+    const raw = localStorage.getItem(PRESET_KEY);
+    if (!raw) return setPresetLocked(false);
+    const p = JSON.parse(raw);
+    if (p.wmText) document.getElementById("wmText").value = p.wmText;
+    if (p.wmRemoveMode) document.getElementById("wmRemoveMode").value = p.wmRemoveMode;
+    if (p.cropPad !== undefined) document.getElementById("cropPad").value = p.cropPad;
+    if (p.wmOpacity !== undefined) document.getElementById("wmOpacity").value = p.wmOpacity;
+    savedLogoDataUrl = p.logoDataUrl || "";
+    savedLogoType = p.logoType || "image/png";
+    setPresetLocked(true);
+  } catch {
+    setPresetLocked(false);
+  }
+}
 
-    function loadImageFromUrl(src) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = src;
-      });
-    }
+/* ============================================================
+   ENHANCED WATERMARK REMOVAL PIPELINE
+   ============================================================ */
 
-    window.togglePresetEdit = (unlock) => {
-      if (unlock) {
-        setPresetLocked(false);
-        setMsg("studioMsg", "Preset unlocked. Edit watermark/logo and click Save & Lock Preset.");
+/* ----- Layer 1: remove annotations + OCGs via pdf-lib ----- */
+async function stripPdfWatermarkLayers(bytes){
+  try {
+    const pdfDoc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+    const pages = pdfDoc.getPages();
+    pages.forEach((page) => {
+      const node = page.node;
+      try {
+        if (node.Annots && node.Annots()){
+          node.delete(PDFLib.PDFName.of("Annots"));
+        }
+      } catch {}
+    });
+    try {
+      const catalog = pdfDoc.catalog;
+      if (catalog.has(PDFLib.PDFName.of("OCProperties"))){
+        catalog.delete(PDFLib.PDFName.of("OCProperties"));
       }
-    };
+    } catch {}
+    return await pdfDoc.save({ useObjectStreams: false });
+  } catch (e){
+    console.warn("Layer strip failed:", e);
+    return bytes;
+  }
+}
 
-    window.savePresetLock = async () => {
-      const logoFile = document.getElementById("logoFile").files?.[0];
-      if (logoFile) {
-        try {
-          savedLogoDataUrl = await fileToDataUrl(logoFile);
-          savedLogoType = logoFile.type || "image/png";
-        } catch {
-          setMsg("studioMsg", "Logo file could not be read; keeping previous logo.", true);
+/* ----- Layer 2: detect text watermarks (diagonal/repeated/pattern) ----- */
+async function detectTextWatermarkBoxes(pdfPage, viewport){
+  try {
+    const textContent = await pdfPage.getTextContent();
+    const items = textContent.items || [];
+    const boxes = [];
+
+    const counts = {};
+    items.forEach((it) => {
+      if (!it.str || !it.str.trim()) return;
+      const k = it.str.trim();
+      counts[k] = (counts[k] || 0) + 1;
+    });
+
+    const patterns = [
+      /sample/i, /draft/i, /confidential/i, /watermark/i,
+      /copy/i, /preview/i, /test/i, /demo/i, /trial/i,
+      /all\s*rights\s*reserved/i, /prohibited/i,
+      /©/, /®/, /™/, /^@/, /made\s*with/i, /www\./i,
+      /shivanand/i, /aryan/i
+    ];
+
+    const vpTransform = viewport.transform;
+    const pageHeight = viewport.height;
+
+    items.forEach((it) => {
+      if (!it.str || !it.str.trim()) return;
+      const t = it.transform || [1,0,0,1,0,0];
+      const [a, b, c, d, e, f] = t;
+      const angle = Math.atan2(b, a);
+      const isDiagonal = Math.abs(angle) > 0.2 && Math.abs(angle) < 1.5;
+      const isLarge = (it.height || 0) > 20;
+      const isRepeated = (counts[it.str.trim()] || 0) >= 2;
+      const matchesPattern = patterns.some((p) => p.test(it.str));
+
+      let score = 0;
+      if (isDiagonal) score += 3;
+      if (isRepeated) score += 2;
+      if (matchesPattern) score += 2;
+      if (isLarge) score += 1;
+
+      if (score >= 3){
+        const itemW = it.width || 100;
+        const itemH = it.height || 20;
+        const cornersPDF = [
+          [e, f],
+          [e + itemW, f],
+          [e, f + itemH],
+          [e + itemW, f + itemH]
+        ];
+        const cornersVP = cornersPDF.map(([px, py]) => {
+          const p = pdfjsLib.Util.applyTransform([px, py], vpTransform);
+          return [p[0], pageHeight - p[1]]; // flip Y
+        });
+        const xs = cornersVP.map((p) => p[0]);
+        const ys = cornersVP.map((p) => p[1]);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const pad = isDiagonal ? 34 : 8;
+        boxes.push({
+          x: minX - pad,
+          y: minY - pad,
+          width: (maxX - minX) + pad * 2,
+          height: (maxY - minY) + pad * 2,
+          text: it.str.trim(),
+          diagonal: isDiagonal,
+          score
+        });
+      }
+    });
+
+    return boxes;
+  } catch (e){
+    console.warn("Text detection failed:", e);
+    return [];
+  }
+}
+
+/* ----- Layer 3: enhanced pixel cleaning ----- */
+function cleanAndAutoCropCanvas(canvas, mode, pad){
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const { width, height } = canvas;
+  const img = ctx.getImageData(0, 0, width, height);
+  const d = img.data;
+
+  // color histogram (to find likely watermark colors)
+  const hist = {};
+  const step = 4 * 6;
+  for (let i = 0; i < d.length; i += step){
+    const r = d[i], g = d[i+1], b = d[i+2];
+    const luma = 0.299*r + 0.587*g + 0.114*b;
+    const sat = Math.max(r,g,b) - Math.min(r,g,b);
+    if (luma > 80 && luma < 225 && sat < 90){
+      const key = `${(r/25|0)*25},${(g/25|0)*25},${(b/25|0)*25}`;
+      hist[key] = (hist[key] || 0) + 1;
+    }
+  }
+  const wmColors = Object.entries(hist)
+    .sort((a,b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([k, _]) => k.split(",").map(Number));
+
+  const cfg = {
+    light:  { lumaHigh: 242, lumaLow: 175, chromaMax: 25 },
+    medium: { lumaHigh: 228, lumaLow: 145, chromaMax: 45 },
+    strong: { lumaHigh: 205, lumaLow: 115, chromaMax: 75 },
+    ultra:  { lumaHigh: 185, lumaLow: 95,  chromaMax: 110 }
+  }[mode] || { lumaHigh: 228, lumaLow: 145, chromaMax: 45 };
+
+  let minX = width, minY = height, maxX = 0, maxY = 0;
+  let foundInk = false;
+
+  const nearWmColor = (r,g,b) => {
+    for (const [wr,wg,wb] of wmColors){
+      if (Math.abs(r-wr) < 40 && Math.abs(g-wg) < 40 && Math.abs(b-wb) < 40) return true;
+    }
+    return false;
+  };
+
+  for (let y = 0; y < height; y++){
+    const row = y * width * 4;
+    for (let x = 0; x < width; x++){
+      const i = row + x * 4;
+      const r = d[i], g = d[i+1], b = d[i+2];
+      const luma = 0.299*r + 0.587*g + 0.114*b;
+      const chroma = Math.max(r,g,b) - Math.min(r,g,b);
+
+      let isWatermark = false;
+
+      if (mode === "ultra"){
+        // Ultra: whiten everything not clearly text/background
+        if (luma > cfg.lumaHigh || chroma > cfg.chromaMax || nearWmColor(r,g,b)){
+          isWatermark = true;
+        } else if (luma < cfg.lumaLow){
+          d[i] = 0; d[i+1] = 0; d[i+2] = 0;
+          foundInk = true;
+          if (x < minX) minX = x; if (y < minY) minY = y;
+          if (x > maxX) maxX = x; if (y > maxY) maxY = y;
+        } else {
+          isWatermark = true;
+        }
+      } else {
+        if (luma > cfg.lumaHigh){
+          // background
+        } else if (luma < cfg.lumaLow){
+          foundInk = true;
+          if (x < minX) minX = x; if (y < minY) minY = y;
+          if (x > maxX) maxX = x; if (y > maxY) maxY = y;
+        } else if (chroma > cfg.chromaMax){
+          isWatermark = true;
+        } else {
+          isWatermark = true;
         }
       }
-      const preset = {
-        wmText: (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim(),
-        wmRemoveMode: document.getElementById("wmRemoveMode").value || "medium",
-        cropPad: Math.max(0, Number(document.getElementById("cropPad").value) || 0),
-        wmOpacity: Math.min(0.85, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.28)),
-        logoDataUrl: savedLogoDataUrl,
-        logoType: savedLogoType
-      };
-      try {
-        localStorage.setItem(PRESET_KEY, JSON.stringify(preset));
-        setPresetLocked(true);
-        setMsg("studioMsg", "Watermark & logo saved and locked.");
-      } catch {
-        setMsg("studioMsg", "Logo file is too large for browser storage.", true);
+
+      if (isWatermark){
+        d[i] = 255; d[i+1] = 255; d[i+2] = 255;
       }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  if (!foundInk) return canvas;
+
+  const sx = Math.max(0, minX - pad);
+  const sy = Math.max(0, minY - pad);
+  const ex = Math.min(width, maxX + pad);
+  const ey = Math.min(height, maxY + pad);
+  const cw = Math.max(120, ex - sx);
+  const ch = Math.max(120, ey - sy);
+
+  const cropped = document.createElement("canvas");
+  cropped.width = cw;
+  cropped.height = ch;
+  cropped.getContext("2d").drawImage(canvas, sx, sy, cw, ch, 0, 0, cw, ch);
+  return cropped;
+}
+
+async function getLogoDomImage(){
+  const logoFile = document.getElementById("logoFile").files?.[0];
+  if (logoFile){
+    const url = await fileToDataUrl(logoFile);
+    return await loadImageFromUrl(url);
+  }
+  if (savedLogoDataUrl){
+    return await loadImageFromUrl(savedLogoDataUrl);
+  }
+  return null;
+}
+
+function applyBrandingOnCanvas(canvas, wmText, opacity, logoImg){
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = "#1e3a8a";
+  ctx.font = `900 ${Math.max(24, Math.round(w * 0.048))}px Inter, Arial, sans-serif`;
+  ctx.translate(w * 0.16, h * 0.56);
+  ctx.rotate(-0.32);
+  ctx.fillText(wmText, 0, 0);
+  ctx.restore();
+
+  if (logoImg){
+    const lw = Math.min(110, w * 0.18);
+    const lh = (logoImg.height / logoImg.width) * lw;
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.92, opacity + 0.3);
+    ctx.drawImage(logoImg, w - lw - 18, 18, lw, lh);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.fillStyle = "#ea580c";
+  ctx.font = "800 13px Inter, Arial, sans-serif";
+  ctx.fillText(`CREATED BY ${wmText}`, 16, h - 12);
+  ctx.restore();
+}
+
+/* ----- Process one page completely ----- */
+async function processPageForPreview(pdfPage, viewport, opts){
+  const temp = document.createElement("canvas");
+  temp.width = viewport.width;
+  temp.height = viewport.height;
+  await pdfPage.render({ canvasContext: temp.getContext("2d"), viewport }).promise;
+
+  const boxes = await detectTextWatermarkBoxes(pdfPage, viewport);
+  if (boxes.length){
+    const c = temp.getContext("2d");
+    c.fillStyle = "#ffffff";
+    boxes.forEach((b) => {
+      c.fillRect(b.x, b.y, b.width, b.height);
+    });
+  }
+
+  const cleaned = cleanAndAutoCropCanvas(temp, opts.mode, opts.pad);
+  applyBrandingOnCanvas(cleaned, opts.wmText, opts.opacity, opts.logoImg);
+  return cleaned;
+}
+
+/* ----- Preview Page ----- */
+window.previewPage1 = async () => {
+  try {
+    setMsg("studioMsg", "Rendering preview...");
+    const bytes = await ensurePdfBytes();
+    const pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+    const start = Math.max(1, Math.min(pdf.numPages, Number(document.getElementById("startPage").value) || 1));
+    const page = await pdf.getPage(start);
+    const viewport = page.getViewport({ scale: 1.25 });
+
+    let logoImg = null;
+    try { logoImg = await getLogoDomImage(); } catch {}
+
+    const opts = {
+      mode: document.getElementById("wmRemoveMode").value || "medium",
+      pad: Math.max(0, Number(document.getElementById("cropPad").value) || 16),
+      wmText: (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim(),
+      opacity: Math.min(0.85, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.28)),
+      logoImg
     };
 
-    function loadSavedPreset() {
-      try {
-        const raw = localStorage.getItem(PRESET_KEY);
-        if (!raw) return setPresetLocked(false);
-        const p = JSON.parse(raw);
-        if (p.wmText) document.getElementById("wmText").value = p.wmText;
-        if (p.wmRemoveMode) document.getElementById("wmRemoveMode").value = p.wmRemoveMode;
-        if (p.cropPad !== undefined) document.getElementById("cropPad").value = p.cropPad;
-        if (p.wmOpacity !== undefined) document.getElementById("wmOpacity").value = p.wmOpacity;
-        savedLogoDataUrl = p.logoDataUrl || "";
-        savedLogoType = p.logoType || "image/png";
-        setPresetLocked(true);
-      } catch {
-        setPresetLocked(false);
-      }
-    }
+    const cleaned = await processPageForPreview(page, viewport, opts);
 
-    function cleanAndAutoCropCanvas(canvas, mode, pad) {
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      const { width, height } = canvas;
-      const img = ctx.getImageData(0, 0, width, height);
-      const d = img.data;
+    const preview = document.getElementById("previewCanvas");
+    preview.width = cleaned.width;
+    preview.height = cleaned.height;
+    preview.getContext("2d").drawImage(cleaned, 0, 0);
 
-      const lumaThreshold = mode === "ultra" ? 130 : mode === "strong" ? 175 : mode === "medium" ? 215 : 235;
-      const inkThreshold = mode === "ultra" ? 95 : mode === "strong" ? 125 : mode === "medium" ? 155 : 180;
+    setPreviewState(true);
+    setMsg("studioMsg", "✅ Preview ready. Ab 2. Download PDF dabayein.");
+  } catch (e){
+    console.error(e);
+    setMsg("studioMsg", e?.message || "Preview failed.", true);
+  }
+};
 
-      let minX = width, minY = height, maxX = 0, maxY = 0;
-      let foundInk = false;
+/* ----- Progress UI ----- */
+function setProgress(pct, text){
+  const box = document.getElementById("pdfProgress");
+  const fill = document.getElementById("pdfProgressFill");
+  const label = document.getElementById("pdfProgressText");
+  if (!box) return;
+  box.classList.add("show");
+  if (fill) fill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+  if (label) label.textContent = text || (pct + "%");
+}
 
-      for (let y = 0; y < height; y++) {
-        const row = y * width * 4;
-        for (let x = 0; x < width; x++) {
-          const i = row + x * 4;
-          const r = d[i], g = d[i + 1], b = d[i + 2];
-          const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-          const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+/* ----- Full PDF Processing ----- */
+window.processPdf = async () => {
+  if (!previewDone){ setMsg("studioMsg", "Pehle 1. Preview Page dabayein.", true); return; }
+  const btn = document.getElementById("downloadBtn");
+  btn.disabled = true;
+  setMsg("studioMsg", "Processing PDF...");
+  setProgress(2, "2% • Reading file");
 
-          if (mode === "ultra") {
-            if (luma > lumaThreshold || chroma > 35) {
-              d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
-            } else {
-              d[i] = 0; d[i + 1] = 0; d[i + 2] = 0;
-              foundInk = true;
-              if (x < minX) minX = x; if (y < minY) minY = y;
-              if (x > maxX) maxX = x; if (y > maxY) maxY = y;
-            }
-          } else {
-            if (luma > lumaThreshold || (mode !== "light" && chroma > 55 && luma > inkThreshold)) {
-              d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
-            } else if (luma < inkThreshold) {
-              foundInk = true;
-              if (x < minX) minX = x; if (y < minY) minY = y;
-              if (x > maxX) maxX = x; if (y > maxY) maxY = y;
-            }
-          }
-        }
-      }
-      ctx.putImageData(img, 0, 0);
+  try {
+    const bytes = await ensurePdfBytes();
 
-      if (!foundInk) return canvas;
+    setProgress(8, "8% • Stripping watermark layers");
+    const stripped = await stripPdfWatermarkLayers(bytes);
 
-      const sx = Math.max(0, minX - pad);
-      const sy = Math.max(0, minY - pad);
-      const ex = Math.min(width, maxX + pad);
-      const ey = Math.min(height, maxY + pad);
-      const cw = Math.max(120, ex - sx);
-      const ch = Math.max(120, ey - sy);
+    const pdf = await pdfjsLib.getDocument({ data: stripped.slice(0) }).promise;
+    const total = pdf.numPages;
+    const start = Math.max(1, Math.min(total, Number(document.getElementById("startPage").value) || 1));
+    let end = Number(document.getElementById("endPage").value) || 0;
+    if (end <= 0 || end > total) end = total;
 
-      const cropped = document.createElement("canvas");
-      cropped.width = cw;
-      cropped.height = ch;
-      cropped.getContext("2d").drawImage(canvas, sx, sy, cw, ch, 0, 0, cw, ch);
-      return cropped;
-    }
+    let logoImg = null;
+    try { logoImg = await getLogoDomImage(); } catch {}
 
-    async function getLogoDomImage() {
-      const logoFile = document.getElementById("logoFile").files?.[0];
-      if (logoFile) {
-        const url = await fileToDataUrl(logoFile);
-        return await loadImageFromUrl(url);
-      }
-      if (savedLogoDataUrl) {
-        return await loadImageFromUrl(savedLogoDataUrl);
-      }
-      return null;
-    }
-
-    function applyBrandingOnCanvas(canvas, wmText, opacity, logoImg) {
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width, h = canvas.height;
-
-      ctx.save();
-      ctx.globalAlpha = opacity;
-      ctx.fillStyle = "#1e3a8a";
-      ctx.font = `900 ${Math.max(24, Math.round(w * 0.048))}px Inter, Arial, sans-serif`;
-      ctx.translate(w * 0.16, h * 0.56);
-      ctx.rotate(-0.32);
-      ctx.fillText(wmText, 0, 0);
-      ctx.restore();
-
-      if (logoImg) {
-        const lw = Math.min(110, w * 0.18);
-        const lh = (logoImg.height / logoImg.width) * lw;
-        ctx.save();
-        ctx.globalAlpha = Math.min(0.92, opacity + 0.3);
-        ctx.drawImage(logoImg, w - lw - 18, 18, lw, lh);
-        ctx.restore();
-      }
-
-      ctx.save();
-      ctx.fillStyle = "#ea580c";
-      ctx.font = "800 13px Inter, Arial, sans-serif";
-      ctx.fillText(`CREATED BY ${wmText}`, 16, h - 12);
-      ctx.restore();
-    }
-
-    window.previewPage1 = async () => {
-      try {
-        const bytes = await ensurePdfBytes();
-        const pdf = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
-        const start = Math.max(1, Math.min(pdf.numPages, Number(document.getElementById("startPage").value) || 1));
-        const page = await pdf.getPage(start);
-        const vp = page.getViewport({ scale: 1.25 });
-        const temp = document.createElement("canvas");
-        temp.width = vp.width;
-        temp.height = vp.height;
-        await page.render({ canvasContext: temp.getContext("2d"), viewport: vp }).promise;
-
-        const mode = document.getElementById("wmRemoveMode").value || "medium";
-        const pad = Math.max(0, Number(document.getElementById("cropPad").value) || 0);
-        const wmText = (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim();
-        const opacity = Math.min(0.85, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.28));
-
-        const cleaned = cleanAndAutoCropCanvas(temp, mode, pad);
-        const logoImg = await getLogoDomImage();
-        applyBrandingOnCanvas(cleaned, wmText, opacity, logoImg);
-
-        const out = document.getElementById("previewCanvas");
-        out.width = cleaned.width;
-        out.height = cleaned.height;
-        out.getContext("2d").drawImage(cleaned, 0, 0);
-
-        setPreviewState(true);
-        setMsg("studioMsg", `Preview ready (Page ${start} of ${pdf.numPages}). Ab 2. Download PDF dabayein.`);
-      } catch (e) {
-        setPreviewState(false);
-        setMsg("studioMsg", e?.message || "Preview failed.", true);
-      }
+    const opts = {
+      mode: document.getElementById("wmRemoveMode").value || "medium",
+      pad: Math.max(0, Number(document.getElementById("cropPad").value) || 16),
+      wmText: (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim(),
+      opacity: Math.min(0.85, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.28)),
+      logoImg
     };
 
-    window.processPdf = async () => {
-      if (!previewDone) {
-        setMsg("studioMsg", "Pehle 1. Preview Page dabayein.", true);
-        return;
-      }
-      try {
-        const srcBytes = await ensurePdfBytes();
-        const pdf = await pdfjsLib.getDocument({ data: srcBytes.slice(0) }).promise;
-        const start = Math.max(1, Math.min(pdf.numPages, Number(document.getElementById("startPage").value) || 1));
-        const rawEnd = Number(document.getElementById("endPage").value) || 0;
-        const end = rawEnd > 0 ? Math.min(pdf.numPages, Math.max(start, rawEnd)) : pdf.numPages;
+    const newPdf = await PDFLib.PDFDocument.create();
+    const totalPages = end - start + 1;
 
-        const { PDFDocument } = PDFLib;
-        const outDoc = await PDFDocument.create();
+    for (let p = start; p <= end; p++){
+      const pct = 10 + Math.round(((p - start) / totalPages) * 85);
+      setProgress(pct, `${pct}% • Page ${p - start + 1}/${totalPages} cleaning`);
 
-        const wmText = (document.getElementById("wmText").value || "@SHIVANAND ARYAN").trim();
-        const mode = document.getElementById("wmRemoveMode").value || "medium";
-        const pad = Math.max(0, Number(document.getElementById("cropPad").value) || 0);
-        const opacity = Math.min(0.85, Math.max(0.05, Number(document.getElementById("wmOpacity").value) || 0.28));
-        const logoImg = await getLogoDomImage();
+      const pdfPage = await pdf.getPage(p);
+      const viewport = pdfPage.getViewport({ scale: 2 });
+      const cleaned = await processPageForPreview(pdfPage, viewport, opts);
 
-        for (let p = start; p <= end; p++) {
-          setMsg("studioMsg", `Processing page ${p} of ${end}...`);
-          const page = await pdf.getPage(p);
-          const vp = page.getViewport({ scale: 1.35 });
-          const temp = document.createElement("canvas");
-          temp.width = vp.width;
-          temp.height = vp.height;
-          await page.render({ canvasContext: temp.getContext("2d"), viewport: vp }).promise;
+      const blob = await new Promise((resolve) => cleaned.toBlob(resolve, "image/jpeg", 0.92));
+      const ab = await blob.arrayBuffer();
+      const jpgBytes = new Uint8Array(ab);
 
-          const cleaned = cleanAndAutoCropCanvas(temp, mode, pad);
-          applyBrandingOnCanvas(cleaned, wmText, opacity, logoImg);
+      const img = await newPdf.embedJpg(jpgBytes);
 
-          const jpgBlob = await new Promise((res) => cleaned.toBlob(res, "image/jpeg", 0.88));
-          const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
-          const embeddedImg = await outDoc.embedJpg(jpgBytes);
+      const origVp = pdfPage.getViewport({ scale: 1 });
+      const pageW = origVp.width;
+      const pageH = origVp.height;
+      const page = newPdf.addPage([pageW, pageH]);
 
-          const pageW = embeddedImg.width * 0.65;
-          const pageH = embeddedImg.height * 0.65;
-          const outPage = outDoc.addPage([pageW, pageH]);
-          outPage.drawImage(embeddedImg, { x: 0, y: 0, width: pageW, height: pageH });
-        }
+      const imgW = img.width, imgH = img.height;
+      const ratio = Math.min(pageW / imgW, pageH / imgH);
+      const drawW = imgW * ratio, drawH = imgH * ratio;
+      const x = (pageW - drawW) / 2;
+      const y = (pageH - drawH) / 2;
+      page.drawImage(img, { x, y, width: drawW, height: drawH });
 
-        const outBytes = await outDoc.save();
-        const blob = new Blob([outBytes], { type: "application/pdf" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `vault_${start}-${end}_${pdfSnapshotName}`;
-        a.click();
-        URL.revokeObjectURL(url);
-        setMsg("studioMsg", `Done! Exported pages ${start}-${end}.`);
-      } catch (e) {
-        setMsg("studioMsg", e?.message || "PDF processing failed.", true);
-      }
-    };
-  </script>
+      await new Promise((r) => setTimeout(r, 30));
+    }
+
+    setProgress(96, "96% • Saving PDF");
+    const out = await newPdf.save();
+    const blob = new Blob([out], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = pdfSnapshotName.replace(/\.pdf$/i, "") + "_cleaned.pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    setProgress(100, "100% • Done");
+    setMsg("studioMsg", "✅ PDF ready! Download started.");
+    setTimeout(() => {
+      const box = document.getElementById("pdfProgress");
+      if (box) box.classList.remove("show");
+    }, 2200);
+  } catch (e){
+    console.error(e);
+    setMsg("studioMsg", "Error: " + (e?.message || e), true);
+    setProgress(0, "0% • Failed");
+  } finally {
+    btn.disabled = false;
+  }
+};
+</script>
 </body>
 </html>
