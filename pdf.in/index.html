@@ -1389,5 +1389,228 @@ window.processPdf = async () => {
 loadGlobalLogo();
 renderLogoState();
 </script>
+<!-- ===== TEXT MODE ===== -->
+<style>
+#txBox{margin-top:16px}
+#txPage{display:none;background:#fff;color:#111;border-radius:8px;padding:clamp(14px,5vw,48px);margin-top:12px;text-align:left;overflow-wrap:anywhere;box-shadow:0 12px 34px #0008}
+#txPage *{font-family:"Noto Sans","Noto Sans Devanagari",Calibri,Arial,sans-serif}
+#txPage p{margin:0 0 6px;line-height:1.6;white-space:pre-wrap}
+#txPage h3{margin:14px 0 6px}
+#txPage img{display:block;max-width:100%;height:auto;margin:12px auto}
+.tx-wm{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:900;border-bottom:2px solid #818cf8;padding-bottom:8px;margin-bottom:14px}
+.tx-wm b{background:linear-gradient(90deg,#e11d48,#ea580c,#16a34a,#0284c7,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tx-wm img{width:48px;margin:0!important;border-radius:10px}
+@media print{
+.pdf-bg,.creator-wrap,#studioCard .card>:not(#txBox),#txBox>:not(#txPage){display:none!important}
+#studioCard .card{animation:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+body{background:#fff!important}
+#txPage{box-shadow:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script>
+(function () {
+const NAME = "@SHIVANAND ARYAN", LOGO = "pdfVaultGlobalLogo_LOCKED_V2";
+const card = document.querySelector("#studioCard .card");
+const box = document.createElement("div");
+box.id = "txBox";
+box.innerHTML = '<div class="row"><button type="button" id="txMake">📝 PDF → Text Page</button><button type="button" id="txDoc" disabled>Word (.docx)</button><button type="button" id="txTxt" disabled>TXT</button><button type="button" id="txPdf" class="btn-ghost" disabled>Print / Save PDF</button></div><div class="msg" id="txMsg"></div><div id="txPage" contenteditable="true" spellcheck="false"></div>';
+card.appendChild(box);
+const $ = (id) => document.getElementById(id);
+const page = $("txPage");
+let fileName = "document";
+const say = (t, bad) => { $("txMsg").textContent = t; $("txMsg").className = "msg " + (bad ? "err" : "ok"); };
+const ready = (on) => ["txDoc", "txTxt", "txPdf"].forEach((id) => { $(id).disabled = !on; });
+
+$("pdfFile").addEventListener("change", () => { page.style.display = "none"; page.innerHTML = ""; ready(false); say(""); });
+
+/* figure ki jagah dhoondhna */
+async function findFigures(pg, vp) {
+  const ops = await pg.getOperatorList(), O = pdfjsLib.OPS, out = [], stack = [];
+  let m = [1, 0, 0, 1, 0, 0];
+  ops.fnArray.forEach((fn, i) => {
+    const a = ops.argsArray[i];
+    if (fn === O.save) stack.push(m);
+    else if (fn === O.restore || fn === O.paintFormXObjectEnd) m = stack.pop() || m;
+    else if (fn === O.transform) m = pdfjsLib.Util.transform(m, a);
+    else if (fn === O.paintFormXObjectBegin) { stack.push(m); if (a && a[0]) m = pdfjsLib.Util.transform(m, a[0]); }
+    else if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject) {
+      const pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map((p) => vp.convertToViewportPoint(...pdfjsLib.Util.applyTransform(p, m)));
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const x = Math.max(0, Math.min(...xs)), y = Math.max(0, Math.min(...ys));
+      const w = Math.min(vp.width, Math.max(...xs)) - x, h = Math.min(vp.height, Math.max(...ys)) - y;
+      if (w > 60 && h > 60) out.push({ x, y, w, h,
+        src: a[0], upright: pg.rotate % 360 === 0 && m[0] > 0 && m[3] > 0 && Math.abs(m[1]) < 0.01 && Math.abs(m[2]) < 0.01,
+        key: [x, y, w, h].map((v) => Math.round(v / 10)).join() });
+    }
+  });
+  return out;
+}
+
+/* words ko line mein jodna; tedha (diagonal) watermark chhod dena */
+function makeLines(items, vp) {
+  const words = items.filter((it) => it.str.trim() && Math.abs(Math.atan2(it.transform[1], it.transform[0])) < 0.2)
+    .map((it) => {
+      const [x, y] = vp.convertToViewportPoint(it.transform[4], it.transform[5]);
+      return { s: it.str, x, y, w: it.width * vp.scale, h: Math.hypot(it.transform[2], it.transform[3]) * vp.scale };
+    }).sort((a, b) => a.y - b.y || a.x - b.x);
+  const rows = [];
+  words.forEach((w) => {
+    const r = rows[rows.length - 1];
+    if (r && Math.abs(w.y - r.y) < Math.max(r.h, w.h) * 0.5) { r.words.push(w); r.h = Math.max(r.h, w.h); }
+    else rows.push({ y: w.y, h: w.h, words: [w] });
+  });
+  rows.forEach((r) => {
+    let end = null;
+    r.text = "";
+    r.words.sort((a, b) => a.x - b.x).forEach((w) => {
+      if (end !== null && w.x - end > r.h * 0.15 && !r.text.endsWith(" ")) r.text += " ";
+      r.text += w.s; end = w.x + w.w;
+    });
+    r.text = r.text.trim();
+    r.x = r.words[0].x;
+  });
+  return rows;
+}
+
+/* PDF ke andar wali asli photo, apne poore resolution par, bina kisi badlav ke */
+async function original(pg, src) {
+  const img = typeof src === "string"
+    ? await new Promise((res) => (src.startsWith("g_") ? pg.commonObjs : pg.objs).get(src, res))
+    : src;
+  if (!img || !(img.bitmap || img.kind === 2 || img.kind === 3)) return null;
+  const c = document.createElement("canvas");
+  c.width = img.width; c.height = img.height;
+  const g = c.getContext("2d");
+  if (img.bitmap) g.drawImage(img.bitmap, 0, 0);
+  else {
+    const out = g.createImageData(c.width, c.height);
+    if (img.kind === 3) out.data.set(img.data);
+    else for (let i = 0, j = 0; j < out.data.length; i += 3, j += 4) {
+      out.data[j] = img.data[i]; out.data[j + 1] = img.data[i + 1]; out.data[j + 2] = img.data[i + 2]; out.data[j + 3] = 255;
+    }
+    g.putImageData(out, 0, 0);
+  }
+  return c.toDataURL("image/png");
+}
+
+/* jahan asli photo seedhe na mile, wahan high resolution mein kaatna (PNG) */
+async function picture(p, f) {
+  if (f.upright) {
+    const url = await original(p.pg, f.src);
+    if (url) return url;
+  }
+  if (!p.hi) {
+    const vp = p.pg.getViewport({ scale: 4 });
+    p.hi = document.createElement("canvas");
+    p.hi.width = vp.width; p.hi.height = vp.height;
+    await p.pg.render({ canvasContext: p.hi.getContext("2d"), viewport: vp }).promise;
+  }
+  const c = document.createElement("canvas");
+  c.width = Math.round(f.w * 2); c.height = Math.round(f.h * 2);
+  c.getContext("2d").drawImage(p.hi, f.x * 2, f.y * 2, f.w * 2, f.h * 2, 0, 0, c.width, c.height);
+  return c.toDataURL("image/png");
+}
+
+function add(tag, text) { const el = document.createElement(tag); el.textContent = text; page.appendChild(el); return el; }
+
+$("txMake").onclick = async () => {
+  const file = $("pdfFile").files[0], logo = localStorage.getItem(LOGO);
+  if (!logo) return say("Pehle apna logo upload karein.", true);
+  if (!file) return say("Pehle PDF select karein.", true);
+  $("txMake").disabled = true; ready(false);
+  try {
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const first = Math.max(1, Math.min(pdf.numPages, Number($("startPage").value) || 1));
+    let last = Number($("endPage").value) || 0;
+    if (last <= 0 || last > pdf.numPages) last = pdf.numPages;
+    const data = [], seen = {};
+    for (let n = first; n <= last; n++) {
+      say("Padh raha hai: page " + n + " / " + last);
+      const pg = await pdf.getPage(n), vp = pg.getViewport({ scale: 2 });
+      const lines = makeLines((await pg.getTextContent()).items, vp);
+      const figs = await findFigures(pg, vp);
+      new Set([...lines.filter((l) => l.y < vp.height * 0.08 || l.y > vp.height * 0.92).map((l) => "t" + l.text), ...figs.map((f) => "f" + f.key)])
+        .forEach((k) => { seen[k] = (seen[k] || 0) + 1; });
+      data.push({ n, pg, vp, lines, figs });
+    }
+    const repeated = (k) => data.length >= 3 && (seen[k] || 0) >= data.length * 0.6;
+    fileName = file.name.replace(/\.pdf$/i, "");
+    page.innerHTML = "";
+    const head = document.createElement("div");
+    head.className = "tx-wm"; head.contentEditable = "false";
+    head.innerHTML = "<b></b><img alt='logo'>";
+    head.firstChild.textContent = "CREATED BY " + NAME;
+    head.lastChild.src = logo;
+    page.appendChild(head);
+    for (const p of data) {
+      say("Page bana raha hai: " + p.n + " / " + last);
+      const scanned = !p.lines.length;
+      const figs = scanned ? [] : p.figs.filter((f) => !repeated("f" + f.key) && f.w * f.h < p.vp.width * p.vp.height * 0.8);
+      const parts = p.lines.filter((l) => !repeated("t" + l.text)).concat(figs).sort((a, b) => a.y - b.y);
+      if (scanned) {
+        const whole = p.figs.length === 1 && p.figs[0].w * p.figs[0].h >= p.vp.width * p.vp.height * 0.8;
+        add("img", "").src = await picture(p, whole ? p.figs[0] : { x: 0, y: 0, w: p.vp.width, h: p.vp.height });
+        p.hi = null; continue;
+      }
+      const sizes = p.lines.map((l) => l.h).sort((a, b) => a - b), normal = sizes[sizes.length >> 1];
+      for (const part of parts) {
+        if (part.key) add("img", "").src = await picture(p, part);
+        else add(part.h > normal * 1.3 ? "h3" : "p", part.text);
+      }
+      p.hi = null;
+    }
+    page.style.display = "block"; ready(true);
+    say("Ban gaya. Safed page par click karke edit bhi kar sakte hain.");
+  } catch (e) {
+    say("Error: " + (e.message || e), true);
+  } finally {
+    $("txMake").disabled = false;
+  }
+};
+
+function save(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const blocks = () => [...page.children].filter((el) => !el.classList.contains("tx-wm"));
+const bytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer());
+
+$("txTxt").onclick = () => {
+  const body = blocks().map((el) => el.tagName === "IMG" ? "[Figure]" : el.innerText).join("\n");
+  save(new Blob(["\ufeff" + body + "\n\nCREATED BY " + NAME], { type: "text/plain" }), fileName + ".txt");
+};
+
+$("txDoc").onclick = async () => {
+  try {
+    const D = window.docx, colors = ["E11D48", "EA580C", "16A34A", "0284C7", "7C3AED"];
+    const wm = () => [..."CREATED BY " + NAME].map((c, i) => new D.TextRun({ text: c, bold: true, color: colors[i % 5] }));
+    const logo = localStorage.getItem(LOGO);
+    const kids = [];
+    for (const el of page.querySelectorAll("h3,p,div:not(.tx-wm),img")) {
+      if (el.closest(".tx-wm")) continue;
+      if (el.tagName === "IMG") {
+        const k = Math.min(1, 600 / el.naturalWidth, 800 / el.naturalHeight);
+        kids.push(new D.Paragraph({ children: [new D.ImageRun({ data: await bytes(el.src), transformation: { width: el.naturalWidth * k, height: el.naturalHeight * k } })] }));
+      } else if (el.innerText.trim() && !el.querySelector("p,h3,div,img")) {
+        const h = el.tagName === "H3";
+        kids.push(new D.Paragraph({ children: [new D.TextRun({ text: el.innerText, bold: h, size: h ? 30 : 24 })] }));
+      }
+    }
+    const doc = new D.Document({ sections: [{
+      headers: { default: new D.Header({ children: [new D.Paragraph({ alignment: "right", children: [new D.ImageRun({ data: await bytes(logo), transformation: { width: 48, height: 48 } })] })] }) },
+      footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: "center", children: wm() })] }) },
+      children: kids
+    }] });
+    save(await D.Packer.toBlob(doc), fileName + ".docx");
+  } catch (e) { say("Word file nahi bani: " + (e.message || e), true); }
+};
+
+$("txPdf").onclick = () => window.print();
+})();
+</script>
+<!-- ===== TEXT MODE END ===== -->
 </body>
 </html>
