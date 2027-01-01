@@ -1174,7 +1174,7 @@ function cleanAndAutoCropCanvas(canvas, mode, pad){
       if (mode === "ultra"){
         const veryLightGray = (luma > 220 && chroma < 30);
         const brightSaturated = (chroma > 100 && luma > 130);
-        const colorHistMatch = nearWmColor(r, g, b) && chroma > 40;
+        const colorHistMatch = chroma > 40 && nearWmColor(r, g, b);
 
         if (veryLightGray || brightSaturated || colorHistMatch){
           isWatermark = true;
@@ -1473,7 +1473,7 @@ window.processPdf = async () => {
       const y = (pageH - drawH) / 2;
       page.drawImage(img, { x, y, width: drawW, height: drawH });
 
-      await new Promise((r) => setTimeout(r, 30));
+      await new Promise((r) => setTimeout(r, 0));
     }
 
     setProgress(96, "96% • Saving PDF");
@@ -1524,6 +1524,14 @@ renderLogoState();
 body{background:#fff!important}
 #txPage{box-shadow:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* naye color gradients */
+.pdf-bg{background:radial-gradient(circle at 10% 5%,#0ea5e955,transparent 42%),radial-gradient(circle at 92% 14%,#a855f755,transparent 42%),radial-gradient(circle at 50% 100%,#f9731640,transparent 48%),linear-gradient(160deg,#050816,#0d1230 55%,#170b2c)}
+.card{background:linear-gradient(150deg,#101d3af2,#17143af2 60%,#221338f2)}
+button:not(.btn-ghost){background:linear-gradient(120deg,#22d3ee,#818cf8 50%,#f472b6);color:#08122a}
+.logo-upload button:not(.btn-ghost){background:linear-gradient(120deg,#fbbf24,#f97316 45%,#ec4899)}
+.btn-ghost{background:linear-gradient(120deg,#1e2a4d,#2d2152)}
+.tw-title{background:linear-gradient(90deg,#67e8f9,#a5b4fc,#f9a8d4,#fdba74);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pdf-progress .fill{background-image:linear-gradient(90deg,#22d3ee,#818cf8,#f472b6,#fbbf24,#22d3ee)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script>
@@ -1542,6 +1550,7 @@ const ready = (on) => ["txDoc", "txTxt", "txPdf"].forEach((id) => { $(id).disabl
 
 $("pdfFile").addEventListener("change", () => { page.style.display = "none"; page.innerHTML = ""; ready(false); say(""); });
 
+/* figure ki jagah dhoondhna */
 async function findFigures(pg, vp) {
   const ops = await pg.getOperatorList(), O = pdfjsLib.OPS, out = [], stack = [];
   let m = [1, 0, 0, 1, 0, 0];
@@ -1564,6 +1573,7 @@ async function findFigures(pg, vp) {
   return out;
 }
 
+/* words ko line mein jodna; tedha (diagonal) watermark chhod dena */
 function makeLines(items, vp) {
   const words = items.filter((it) => it.str.trim() && Math.abs(Math.atan2(it.transform[1], it.transform[0])) < 0.2)
     .map((it) => {
@@ -1589,9 +1599,10 @@ function makeLines(items, vp) {
   return rows;
 }
 
+/* PDF ke andar wali asli photo, apne poore resolution par, bina kisi badlav ke */
 async function original(pg, src) {
   const img = typeof src === "string"
-    ? await new Promise((res) => (src.startsWith("g_") ? pg.commonObjs : pg.objs).get(src, res))
+    ? await Promise.race([new Promise((res) => (src.startsWith("g_") ? pg.commonObjs : pg.objs).get(src, res)), new Promise((res) => setTimeout(res, 2500, null))])
     : src;
   if (!img || !(img.bitmap || img.kind === 2 || img.kind === 3)) return null;
   const c = document.createElement("canvas");
@@ -1606,24 +1617,27 @@ async function original(pg, src) {
     }
     g.putImageData(out, 0, 0);
   }
-  return c.toDataURL("image/png");
+  return await png(c);
 }
 
+const png = (c) => new Promise((res) => c.toBlob((b) => res(URL.createObjectURL(b)), "image/png"));
+
+/* jahan asli photo seedhe na mile, wahan high resolution mein kaatna (PNG) */
 async function picture(p, f) {
   if (f.upright) {
     const url = await original(p.pg, f.src);
     if (url) return url;
   }
   if (!p.hi) {
-    const vp = p.pg.getViewport({ scale: 4 });
+    const vp = p.pg.getViewport({ scale: 3 });
     p.hi = document.createElement("canvas");
     p.hi.width = vp.width; p.hi.height = vp.height;
     await p.pg.render({ canvasContext: p.hi.getContext("2d"), viewport: vp }).promise;
   }
-  const c = document.createElement("canvas");
-  c.width = Math.round(f.w * 2); c.height = Math.round(f.h * 2);
-  c.getContext("2d").drawImage(p.hi, f.x * 2, f.y * 2, f.w * 2, f.h * 2, 0, 0, c.width, c.height);
-  return c.toDataURL("image/png");
+  const k = 1.5, c = document.createElement("canvas");
+  c.width = Math.round(f.w * k); c.height = Math.round(f.h * k);
+  c.getContext("2d").drawImage(p.hi, f.x * k, f.y * k, f.w * k, f.h * k, 0, 0, c.width, c.height);
+  return await png(c);
 }
 
 function add(tag, text) { const el = document.createElement(tag); el.textContent = text; page.appendChild(el); return el; }
