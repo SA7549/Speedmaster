@@ -1517,21 +1517,18 @@ renderLogoState();
 #txPage img{display:block;max-width:100%;height:auto;margin:12px auto}
 .tx-wm{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:900;border-bottom:2px solid #818cf8;padding-bottom:8px;margin-bottom:14px}
 .tx-wm b{background:linear-gradient(90deg,#e11d48,#ea580c,#16a34a,#0284c7,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tx-wm img{width:48px;margin:0!important;border-radius:10px}
+.tx-wm img{width:100%;margin:0!important}
+#txQr{margin-top:12px;padding:12px;border-radius:14px;border:1.5px dashed #f472b6;background:linear-gradient(120deg,#22d3ee22,#f472b622)}
+#txQr img{width:84px;background:#fff;padding:4px;border-radius:8px}
+#txPrint{display:none}
 @media print{
-.pdf-bg,.creator-wrap,#studioCard .card>:not(#txBox),#txBox>:not(#txPage){display:none!important}
-#studioCard .card{animation:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
-body{background:#fff!important}
-#txPage{box-shadow:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.tx-printing>*:not(#txPrint){display:none!important}
+body.tx-printing{background:#fff!important;color:#111!important;padding:0!important}
+body.tx-printing #txPrint{display:table!important;width:100%;overflow-wrap:anywhere}
+#txPrint img{display:block;max-width:100%;margin:6px auto}
+#txPrint thead{display:table-header-group}#txPrint tfoot{display:table-footer-group}
+#txPrint p{margin:0 0 5px;white-space:pre-wrap}
 }
-/* naye color gradients */
-.pdf-bg{background:radial-gradient(circle at 10% 5%,#0ea5e955,transparent 42%),radial-gradient(circle at 92% 14%,#a855f755,transparent 42%),radial-gradient(circle at 50% 100%,#f9731640,transparent 48%),linear-gradient(160deg,#050816,#0d1230 55%,#170b2c)}
-.card{background:linear-gradient(150deg,#101d3af2,#17143af2 60%,#221338f2)}
-button:not(.btn-ghost){background:linear-gradient(120deg,#22d3ee,#818cf8 50%,#f472b6);color:#08122a}
-.logo-upload button:not(.btn-ghost){background:linear-gradient(120deg,#fbbf24,#f97316 45%,#ec4899)}
-.btn-ghost{background:linear-gradient(120deg,#1e2a4d,#2d2152)}
-.tw-title{background:linear-gradient(90deg,#67e8f9,#a5b4fc,#f9a8d4,#fdba74);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pdf-progress .fill{background-image:linear-gradient(90deg,#22d3ee,#818cf8,#f472b6,#fbbf24,#22d3ee)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script>
@@ -1540,7 +1537,7 @@ const NAME = "@SHIVANAND ARYAN", LOGO = "pdfVaultGlobalLogo_LOCKED_V2";
 const card = document.querySelector("#studioCard .card");
 const box = document.createElement("div");
 box.id = "txBox";
-box.innerHTML = '<div class="row"><button type="button" id="txMake">📝 PDF → Text Page</button><button type="button" id="txDoc" disabled>Word (.docx)</button><button type="button" id="txTxt" disabled>TXT</button><button type="button" id="txPdf" class="btn-ghost" disabled>Print / Save PDF</button></div><div class="msg" id="txMsg"></div><div id="txPage" contenteditable="true" spellcheck="false"></div>';
+box.innerHTML = '<div class="row"><button type="button" id="txMake">📝 PDF → Text Page</button><button type="button" id="txDoc" disabled>Word (.docx)</button><button type="button" id="txTxt" disabled>TXT</button><button type="button" id="txPdf" disabled>Text → PDF</button><button type="button" id="txFix">📐 Seedha + Zoom PDF</button></div><div id="txQr"></div><div class="msg" id="txMsg"></div><div id="txPage" contenteditable="true" spellcheck="false"></div>';
 card.appendChild(box);
 const $ = (id) => document.getElementById(id);
 const page = $("txPage");
@@ -1642,6 +1639,136 @@ async function picture(p, f) {
 
 function add(tag, text) { const el = document.createElement(tag); el.textContent = text; page.appendChild(el); return el; }
 
+/* QR: ek baar upload, phir lock */
+const QR = "pdfVaultGlobalQR_LOCKED_V1";
+function showQr() {
+  const q = localStorage.getItem(QR), el = $("txQr");
+  if (q) {
+    el.innerHTML = "<img alt='QR'> 🔒 QR locked";
+    const im = el.firstChild; im.src = q;
+    let taps = 0, timer;
+    im.onclick = () => { clearTimeout(timer); timer = setTimeout(() => { taps = 0; }, 700); if (++taps >= 5 && confirm("QR reset karein?")) { localStorage.removeItem(QR); showQr(); } };
+    return;
+  }
+  el.innerHTML = "<label>Apna QR code upload karein (ek baar)</label><input type='file' accept='image/*'>";
+  el.lastChild.onchange = (e) => {
+    const r = new FileReader(), im = new Image();
+    r.onload = () => { im.src = r.result; };
+    im.onload = () => {
+      const k = Math.min(1, 600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = im.width * k; c.height = im.height * k;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      try { localStorage.setItem(QR, c.toDataURL("image/png")); showQr(); } catch { say("Storage bhar gaya, chhoti QR photo lein.", true); }
+    };
+    r.readAsDataURL(e.target.files[0]);
+  };
+}
+showQr();
+
+const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+/* logo + naam + QR wali patti */
+async function strip() {
+  const logo = localStorage.getItem(LOGO), qr = localStorage.getItem(QR);
+  if (!logo || !qr) throw new Error("Pehle logo aur QR dono upload karein.");
+  const c = document.createElement("canvas"); c.width = 1665; c.height = 138;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, 1665, 138);
+  const grad = g.createLinearGradient(160, 0, 1500, 0);
+  ["#0891b2", "#4f46e5", "#c026d3", "#e11d48", "#ea580c"].forEach((col, i) => grad.addColorStop(i / 4, col));
+  g.fillStyle = grad; g.fillRect(0, 132, 1665, 6);
+  g.font = "900 58px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("CREATED BY " + NAME, 832, 66, 1300);
+  g.drawImage(await load(logo), 6, 3, 124, 124);
+  const q = await load(qr), k = 126 / Math.max(q.width, q.height);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(q, 1665 - q.width * k - 3, 2, q.width * k, q.height * k);
+  return c.toDataURL("image/png");
+}
+function mark(url) {
+  const d = document.createElement("div"); d.className = "tx-wm"; d.contentEditable = "false";
+  const i = document.createElement("img"); i.src = url; i.alt = "watermark";
+  d.appendChild(i); page.appendChild(d);
+}
+
+/* tedhapan aur khali kinare naapna */
+async function measure(pg) {
+  const v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 420 / v1.width });
+  const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+  const g = c.getContext("2d", { willReadFrequently: true });
+  await pg.render({ canvasContext: g, viewport: vp }).promise;
+  const d = g.getImageData(0, 0, c.width, c.height).data, pts = [], cx = c.width / 2, cy = c.height / 2;
+  for (let y = 4; y < c.height - 4; y++) for (let x = 4; x < c.width - 4; x++) {
+    const i = (y * c.width + x) * 4;
+    if (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 < 180) pts.push(x - cx, y - cy);
+  }
+  const score = (t) => {
+    const sn = Math.sin(t), cs = Math.cos(t), h = new Float64Array(2000);
+    for (let i = 0; i < pts.length; i += 6) h[Math.round(pts[i] * sn + pts[i + 1] * cs) + 1000]++;
+    return h.reduce((a, n) => a + n * n, 0);
+  };
+  let best = 0, top = score(0) * 1.03;
+  for (let deg = -7; deg <= 7; deg += 0.25) {
+    const sc = score(deg * Math.PI / 180);
+    if (sc > top) { top = sc; best = deg * Math.PI / 180; }
+  }
+  const sn = Math.sin(best), cs = Math.cos(best);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i < pts.length; i += 2) {
+    const u = pts[i] * cs - pts[i + 1] * sn, v = pts[i] * sn + pts[i + 1] * cs;
+    x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v);
+  }
+  if (!pts.length) { x0 = -cx; x1 = cx; y0 = -cy; y1 = cy; }
+  return { vp, cx, cy, sn, cs, x0: x0 - 5, y0: y0 - 5, w: x1 - x0 + 10, h: y1 - y0 + 10 };
+}
+
+/* asli page ko seedha, crop, zoom karke naye A4 par; quality wahi rehti hai */
+$("txFix").onclick = async () => {
+  const file = $("pdfFile").files[0];
+  if (!file) return say("Pehle PDF select karein.", true);
+  $("txFix").disabled = true;
+  try {
+    const mk = await strip(), raw = new Uint8Array(await file.arrayBuffer()), L = window.PDFLib;
+    const src = await L.PDFDocument.load(raw.slice(0), { ignoreEncryption: true });
+    if (src.isEncrypted) throw new Error("Ye PDF password/lock wali hai.");
+    const view = await pdfjsLib.getDocument({ data: raw }).promise;
+    const first = Math.max(1, Math.min(view.numPages, Number($("startPage").value) || 1));
+    let last = Number($("endPage").value) || 0;
+    if (last <= 0 || last > view.numPages) last = view.numPages;
+    const list = [];
+    for (let n = first; n <= last; n++) list.push(src.getPage(n - 1));
+    const boxes = list.map((p) => { const b = p.getMediaBox(); return { left: b.x, bottom: b.y, right: b.x + b.width, top: b.y + b.height }; });
+    const out = await L.PDFDocument.create();
+    const filled = list.filter((p) => p.node.Contents());
+    const done = await out.embedPages(filled, boxes.filter((b, i) => list[i].node.Contents()));
+    const wm = await out.embedPng(mk);
+    let used = 0;
+    for (let i = 0; i < list.length; i++) {
+      say("Seedha kar raha hai: " + (i + 1) + " / " + list.length + (list.length === last ? "" : " page"));
+      const sheet = out.addPage([595, 842]);
+      if (list[i].node.Contents()) {
+        const pg = await view.getPage(first + i), m = await measure(pg), em = done[used++];
+        const s = Math.min(567 / m.w, 732 / m.h), ox = (595 - m.w * s) / 2, oy = 421 + m.h * s / 2;
+        const map = (x, y) => {
+          const p = m.vp.convertToViewportPoint(x, y), dx = p[0] - m.cx, dy = p[1] - m.cy;
+          return [ox + s * (dx * m.cs - dy * m.sn - m.x0), oy - s * (dx * m.sn + dy * m.cs - m.y0)];
+        };
+        const o = map(0, 0), a = map(1, 0), b = map(0, 1);
+        sheet.pushOperators(L.pushGraphicsState(), L.rectangle(14, 55, 567, 732), L.clip(), L.endPath(),
+          L.concatTransformationMatrix(a[0] - o[0], a[1] - o[1], b[0] - o[0], b[1] - o[1], o[0], o[1]));
+        sheet.drawPage(em, { x: boxes[i].left, y: boxes[i].bottom });
+        sheet.pushOperators(L.popGraphicsState());
+        pg.cleanup();
+      }
+      sheet.drawImage(wm, { x: 20, y: 793, width: 555, height: 46 });
+      sheet.drawImage(wm, { x: 20, y: 4, width: 555, height: 46 });
+    }
+    say("PDF save ho rahi hai...");
+    save(new Blob([await out.save()], { type: "application/pdf" }), file.name.replace(/\.pdf$/i, "") + "_seedha.pdf");
+    say("PDF ban gayi: har page par upar-neeche watermark.");
+  } catch (e) { say("Error: " + (e.message || e), true); }
+  finally { $("txFix").disabled = false; }
+};
+
 $("txMake").onclick = async () => {
   const file = $("pdfFile").files[0], logo = localStorage.getItem(LOGO);
   if (!logo) return say("Pehle apna logo upload karein.", true);
@@ -1665,21 +1792,17 @@ $("txMake").onclick = async () => {
     const repeated = (k) => data.length >= 3 && (seen[k] || 0) >= data.length * 0.6;
     fileName = file.name.replace(/\.pdf$/i, "");
     page.innerHTML = "";
-    const head = document.createElement("div");
-    head.className = "tx-wm"; head.contentEditable = "false";
-    head.innerHTML = "<b></b><img alt='logo'>";
-    head.firstChild.textContent = "CREATED BY " + NAME;
-    head.lastChild.src = logo;
-    page.appendChild(head);
+    const mk = await strip();
     for (const p of data) {
       say("Page bana raha hai: " + p.n + " / " + last);
+      mark(mk);
       const scanned = !p.lines.length;
       const figs = scanned ? [] : p.figs.filter((f) => !repeated("f" + f.key) && f.w * f.h < p.vp.width * p.vp.height * 0.8);
       const parts = p.lines.filter((l) => !repeated("t" + l.text)).concat(figs).sort((a, b) => a.y - b.y);
       if (scanned) {
         const whole = p.figs.length === 1 && p.figs[0].w * p.figs[0].h >= p.vp.width * p.vp.height * 0.8;
         add("img", "").src = await picture(p, whole ? p.figs[0] : { x: 0, y: 0, w: p.vp.width, h: p.vp.height });
-        p.hi = null; continue;
+        p.hi = null; mark(mk); continue;
       }
       const sizes = p.lines.map((l) => l.h).sort((a, b) => a - b), normal = sizes[sizes.length >> 1];
       for (const part of parts) {
@@ -1687,6 +1810,7 @@ $("txMake").onclick = async () => {
         else add(part.h > normal * 1.3 ? "h3" : "p", part.text);
       }
       p.hi = null;
+      mark(mk);
     }
     page.style.display = "block"; ready(true);
     say("Ban gaya. Safed page par click karke edit bhi kar sakte hain.");
@@ -1703,19 +1827,18 @@ function save(blob, name) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-const blocks = () => [...page.children].filter((el) => !el.classList.contains("tx-wm"));
 const bytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer());
 
 $("txTxt").onclick = () => {
-  const body = blocks().map((el) => el.tagName === "IMG" ? "[Figure]" : el.innerText).join("\n");
-  save(new Blob(["\ufeff" + body + "\n\nCREATED BY " + NAME], { type: "text/plain" }), fileName + ".txt");
+  const line = "===== CREATED BY " + NAME + " =====";
+  const body = [...page.children].map((el) => el.classList.contains("tx-wm") ? line : el.tagName === "IMG" ? "[Figure]" : el.innerText).join("\n");
+  save(new Blob(["\ufeff" + body], { type: "text/plain" }), fileName + ".txt");
 };
 
 $("txDoc").onclick = async () => {
   try {
-    const D = window.docx, colors = ["E11D48", "EA580C", "16A34A", "0284C7", "7C3AED"];
-    const wm = () => [..."CREATED BY " + NAME].map((c, i) => new D.TextRun({ text: c, bold: true, color: colors[i % 5] }));
-    const logo = localStorage.getItem(LOGO);
+    const D = window.docx, mk = await bytes(await strip());
+    const band = () => new D.Paragraph({ children: [new D.ImageRun({ data: mk, transformation: { width: 600, height: 50 } })] });
     const kids = [];
     for (const el of page.querySelectorAll("h3,p,div:not(.tx-wm),img")) {
       if (el.closest(".tx-wm")) continue;
@@ -1728,15 +1851,29 @@ $("txDoc").onclick = async () => {
       }
     }
     const doc = new D.Document({ sections: [{
-      headers: { default: new D.Header({ children: [new D.Paragraph({ alignment: "right", children: [new D.ImageRun({ data: await bytes(logo), transformation: { width: 48, height: 48 } })] })] }) },
-      footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: "center", children: wm() })] }) },
+      headers: { default: new D.Header({ children: [band()] }) },
+      footers: { default: new D.Footer({ children: [band()] }) },
       children: kids
     }] });
     save(await D.Packer.toBlob(doc), fileName + ".docx");
   } catch (e) { say("Word file nahi bani: " + (e.message || e), true); }
 };
 
-$("txPdf").onclick = () => window.print();
+$("txPdf").onclick = async () => {
+  try {
+    const mk = await strip();
+    $("txPrint")?.remove();
+    const t = document.createElement("table"); t.id = "txPrint";
+    const band = "<tr><td><img src='" + mk + "'></td></tr>";
+    t.innerHTML = "<thead>" + band + "</thead><tfoot>" + band + "</tfoot><tbody></tbody>";
+    [...page.children].filter((el) => !el.classList.contains("tx-wm")).forEach((el) => t.tBodies[0].insertRow().insertCell().appendChild(el.cloneNode(true)));
+    document.body.appendChild(t);
+    await Promise.all([...t.querySelectorAll("img")].map((i) => i.decode().catch(() => {})));
+    document.body.classList.add("tx-printing");
+    window.print();
+  } catch (e) { say(e.message || String(e), true); }
+};
+window.addEventListener("afterprint", () => document.body.classList.remove("tx-printing"));
 })();
 </script>
 <!-- ===== TEXT MODE END ===== -->
